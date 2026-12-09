@@ -16,17 +16,21 @@ const ID = "eth-msc-computer-science-2020";
 const EXPECTED = {
   totalRequired: 120,
   maxAccreditable: 130,
-  courses: 125,
+  courses: 162,
   categories: 10,
   // 2026-09-15: bulk-added 38 major/minor courses (all 5 majors, all 9 minors, from the
   // official D-INFK Majors_HS26.pdf/Minors_HS26.pdf) and 26 GESS Science in Perspective
   // courses (D-INFK-recommended Type B list). New courses carry exam "?" (unverified).
-  exams: { written: 28, oral: 14, none: 19, "?": 64 },
+  // 2026-12-09: added the 38 course units newly offered in HS2026/FS2027 (Proof Assistants,
+  // Advanced Compiler Design, 22 seminars, 3 practical-work courses, 7 free electives and 4
+  // courses of other majors), each one read off the VVZ; and dropped the older unverified
+  // duplicate row for 851-0740-00L in favour of the verified one.
+  exams: { written: 31, oral: 15, none: 52, "?": 64 },
   minimaSum: 92,          // sum of category req
   groupExcess: 10,        // "Major total" 26 minus (Core 16 + Elective 0)
   remainderCredits: 18,   // 92 + 10 + 18 = 120
   // courses reachable by the fully-tagged track this programme was built for
-  srsTcsVisible: 125,
+  srsTcsVisible: 162,
   finalProject: { category: "Master's Thesis", credits: 30 },
 };
 

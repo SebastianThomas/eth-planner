@@ -2,8 +2,8 @@
  *
  * Credit rules: D-INFK Study Guide MSc CS 2020 (March 2026, RSETHZ 324.1.1600.12)
  *               and the Master's brochure (3rd edition, 2025).
- * Course data:  ETH course catalogue (VVZ), Autumn Semester 2026 (2026W) and
- *               Spring Semester 2026 (2026S).
+ * Course data:  ETH course catalogue (VVZ), Autumn Semester 2026 (2026W), Spring Semester
+ *               2026 (2026S) and Spring Semester 2027 (2027S).
  *
  * Coverage note. The `counts` tags are complete for every major and minor: the Secure
  * and Reliable Systems major and the Theoretical Computer Science minor were checked
@@ -17,6 +17,11 @@
  * individually verified against the VVZ LEISTUNGSKONTROLLE page. Verifying them and
  * filling in examDetail/vvz/lect/periodicity is future work; contributions welcome.
  *
+ * December 2026 pass: the 38 course units newly offered in 2026W/2027S were added, each read
+ * off the VVZ. Their owning major is certain, not inferred - the "Offered in" table prints
+ * "Core Courses"/"Elective Courses" without naming the major, but each such row links to a
+ * section whose abschnittId resolves to the full path (Majors > Major in X > Elective Courses).
+ *
  * The VVZ notes that assessment details may change until the semester begins.
  */
 
@@ -29,7 +34,7 @@ registerProgramme({
   sources: [
     "D-INFK Study Guide MSc CS 2020, March 2026 (RSETHZ 324.1.1600.12)",
     "Department brochure, MSc Computer Science, 3rd edition 2025",
-    "ETH course catalogue (VVZ), Autumn Semester 2026 and Spring Semester 2026",
+    "ETH course catalogue (VVZ), Autumn Semester 2026, Spring Semester 2026 and Spring Semester 2027",
   ],
 
   totalRequired: 120,
@@ -191,6 +196,19 @@ registerProgramme({
                { cat: "Minor", minor: "Programming Languages and Software Engineering" },
                { cat: "Free Electives" }] },
 
+
+    // New in Spring 2027, verified on the VVZ in December 2026.
+    { id: "263-2820-00L", title: "Advanced Compiler Design and Construction", ects: 7, sem: "FS", exam: "?",
+      examDetail: "Graded semester performance: mandatory homeworks 30% + a 100-minute written exam 70%",
+      lect: "Z. Su, C. Li", vvz: 211600, periodicity: "yearly",
+      note: "New in Spring 2027. The VVZ type field says graded semester performance (so no session exam), "
+          + "while the free text describes a 100-minute written exam worth 70% - check the page before you "
+          + "plan around the mode. Deregistration closes Friday 19 March 2027; after that, not attending is "
+          + "an official fail.",
+      counts: [{ cat: "Major - Core", major: "Secure and Reliable Systems" },
+               { cat: "Minor", minor: "Programming Languages and Software Engineering" },
+               { cat: "Free Electives" }] },
+
     // ------------------------------------------------------------ SRS electives
     { id: "252-1411-00L", title: "Security of Wireless Networks", ects: 6, sem: "HS", exam: "written",
       examDetail: "End-of-semester exam, written 120' (80%) + exercises (20%)",
@@ -265,6 +283,22 @@ registerProgramme({
       periodicity: "yearly",
       counts: [{ cat: "Major - Elective", major: "Secure and Reliable Systems" },
                { cat: "Minor", minor: "Programming Languages and Software Engineering" },
+               { cat: "Free Electives" }] },
+
+
+    // New in Spring 2027, verified on the VVZ in December 2026.
+    { id: "263-2350-00L", title: "Proof Assistants", ects: 6, sem: "FS", exam: "written",
+      examDetail: "Session exam, written 120', no written aids (70%) + project with presentation (30%); "
+                + "students are graded individually and the repeat is offered every session",
+      lect: "J. Jacobs", vvz: 212399, periodicity: "yearly",
+      note: "New in Spring 2027. 2V+2U+1A. Lean, with a look at Rocq and Agda: dependent type theory, type "
+          + "checking, elaboration and tactics, applied to mathematics and to verifying functional programs, "
+          + "then an independent project. Wants experience with mathematical proofs and basic functional "
+          + "programming; no prior proof-assistant experience needed. Also listed under Cyber Security Master.",
+      counts: [{ cat: "Major - Elective", major: "Secure and Reliable Systems" },
+               { cat: "Major - Elective", major: "Theoretical Computer Science" },
+               { cat: "Minor", minor: "Programming Languages and Software Engineering" },
+               { cat: "Minor", minor: "Theoretical Computer Science" },
                { cat: "Free Electives" }] },
 
     // ------------------------------------------------------------ Theoretical CS
@@ -423,6 +457,124 @@ registerProgramme({
       note: "Deregistration closes at the end of week 2; staying registered without attending is an official fail.",
       counts: [{ cat: "Seminar" }] },
 
+
+    // Seminars newly picked up from the VVZ (Autumn 2026 / Spring 2027), December 2026.
+    { id: "227-0559-00L", title: "Seminar in Deep Neural Networks", ects: 2, sem: "FS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "R. Wattenhofer", vvz: 208602, periodicity: "yearly",
+      note: "The VVZ marks it as not taking place in the semester listed above, so the next run is a year later. Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "227-0559-10L", title: "Seminar in Computer Networks", ects: 2, sem: "FS", exam: "none",
+      examDetail: "Ungraded semester performance",
+      lect: "L. Vanbever, G. Fragkouli", vvz: 209008, periodicity: "yearly",
+      note: "The VVZ marks it as not taking place in the semester listed above, so the next run is a year later. Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "252-2603-00L", title: "Seminar on Systems Security", ects: 2, sem: "FS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "S. Shinde", vvz: 207753, periodicity: "yearly",
+      note: "Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "252-3811-00L", title: "Case Studies from Practice Seminar", ects: 4, sem: "FS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "M. Brandis", vvz: 207405, periodicity: "yearly",
+      note: "Graded on the presentation and its defence, the material gathered and analysed while solving the case, and the contribution to class discussion. Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "252-5701-00L", title: "Seminar in Advanced Topics in Vision", ects: 2, sem: "HS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "M. Pollefeys, S. Tang", vvz: 203799, periodicity: "yearly",
+      note: "Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "252-5704-00L", title: "Advanced Methods in Computer Graphics", ects: 2, sem: "FS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "M. Gross, B. Solenthaler, O. Sorkine Hornung, A. H. Bermano", vvz: 208070, periodicity: "yearly",
+      note: "Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "261-5113-00L", title: "Computational Challenges in Medical Genomics", ects: 2, sem: "FS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "A. Kahles", vvz: 207960, periodicity: "yearly",
+      note: "Seminar presentation 70% + contribution to the discussion of all presentations 30%. Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "263-3504-00L", title: "Hardware Acceleration for Data Processing", ects: 2, sem: "HS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "M. Friedman, M. J. Giardino", vvz: 202710, periodicity: "yearly",
+      note: "Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "263-3713-00L", title: "Advanced Topics in Human-Centric Computer Vision", ects: 2, sem: "HS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "to be announced", vvz: 204421, periodicity: "yearly",
+      note: "The VVZ marks it as not taking place in the semester listed above, so the next run is a year later. Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "263-4203-00L", title: "Geometry: Combinatorics and Algorithms (seminar)", ects: 2, sem: "FS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "B. Gärtner, M. Hoffmann", vvz: 208395, periodicity: "yearly",
+      note: "The 2-credit seminar, not the 8-credit lecture of the same name (252-1425-00L) - \"(seminar)\" is "
+          + "added here only to tell them apart. Also listed under the Mathematics Bachelor and Master "
+          + "seminars. Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "263-4651-00L", title: "Current Topics in Cryptography", ects: 2, sem: "FS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "D. Hofheinz, K. Paterson", vvz: 209680, periodicity: "yearly",
+      note: "Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "263-4902-00L", title: "Seminar on User-Centered Programming Interfaces", ects: 2, sem: "HS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "A. Wang", vvz: 203224, periodicity: "yearly",
+      note: "Presentations 50% + participation in discussions 20% + a one-page literature review 30%. Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "263-5057-00L", title: "From Publications to Clinical Practice: Translating Medical Research in the Era of AI", ects: 3, sem: "HS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "O. Demler", vvz: 204691, periodicity: "yearly",
+      note: "Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "263-5100-00L", title: "Topics in Medical Machine Learning", ects: 2, sem: "HS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "G. Rätsch, J. Vogt", vvz: 202975, periodicity: "yearly",
+      note: "Seminar presentation 70% + contribution to discussions 30%. Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "263-5157-00L", title: "Pattern Matching beyond i.i.d. Data", ects: 2, sem: "FS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "B. Schölkopf", vvz: 209096, periodicity: "yearly",
+      note: "The VVZ marks it as not taking place in the semester listed above, so the next run is a year later. Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "263-5225-00L", title: "Advanced Topics in Machine Learning and Data Science", ects: 2, sem: "FS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "G. R. Obozinski", vvz: 209349, periodicity: "yearly",
+      note: "Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "263-5702-00L", title: "Seminar on Digital Humans", ects: 2, sem: "HS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "M. Gross, B. Solenthaler, O. Sorkine Hornung, S. Tang, R. Wampfler", vvz: 204646, periodicity: "yearly",
+      note: "Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "263-5904-00L", title: "Deep Learning for Computer Vision: Seminal Work", ects: 2, sem: "FS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "Z. Bauer", vvz: 208133, periodicity: "yearly",
+      note: "The VVZ marks it as not taking place in the semester listed above, so the next run is a year later. Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "263-5908-00L", title: "Advanced Topics in Embodied Intelligence", ects: 2, sem: "BOTH", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "M. Pollefeys, S. Hong", vvz: 204823, periodicity: "every-semester",
+      note: "Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "263-5910-00L", title: "Computational Models of Human Cognition", ects: 2, sem: "FS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "C. Holz", vvz: 208612, periodicity: "yearly",
+      note: "Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "401-3900-16L", title: "Advanced Topics in Discrete Optimization", ects: 4, sem: "FS", exam: "none",
+      examDetail: "Ungraded semester performance",
+      lect: "J. Blauth, M. Nägele", vvz: 208171, periodicity: "yearly",
+      note: "Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }] },
+    { id: "851-0740-00L", title: "AI, Law, and Policy", ects: 3, sem: "FS", exam: "none",
+      examDetail: "Graded semester performance",
+      lect: "S. Bechtold, L. Nenadic", vvz: 208476, periodicity: "yearly",
+      note: "A D-GESS course on the D-INFK-recommended Science in Perspective (Type B) list, so it can count "
+          + "as a seminar or as Science in Perspective - one or the other, never both. Graded on attending 10 "
+          + "meetings, presenting a reading, short comments on 7 readings and active participation. "
+          + "Only one seminar may be accredited in the whole degree.",
+      counts: [{ cat: "Seminar" }, { cat: "Science in Perspective" }, { cat: "Free Electives" }] },
+
     // ------------------------------------------------------------ practical work / thesis
     { id: "PRACTICAL-WORK", title: "Practical Work - semester project or lab course", ects: 8, sem: "NA",
       exam: "none", examDetail: "Pass/fail", flexEcts: [8, 10], passFail: true,
@@ -432,12 +584,33 @@ registerProgramme({
       note: "28 weeks. Needs the major, both Inter-Focus Courses and Practical Work complete first.",
       counts: [{ cat: "Master's Thesis" }] },
 
+
+    // Catalogue courses that the VVZ files under Practical Work (verified December 2026).
+    { id: "252-0811-00L", title: "Applied Security Laboratory", ects: 8, sem: "HS", exam: "none",
+      examDetail: "Ungraded semester performance: lab journal 20% + group project deliverables 80%",
+      lect: "D. Basin, C. Sprenger", vvz: 204155, periodicity: "yearly", passFail: true,
+      note: "Miss the deregistration deadline and non-attendance counts as a fail.",
+      counts: [{ cat: "Practical Work" }] },
+    { id: "252-0570-00L", title: "Game Programming Laboratory", ects: 10, sem: "FS", exam: "none",
+      examDetail: "Ungraded semester performance; the VVZ publishes no weight breakdown",
+      lect: "B. Sumner, F. Zünd", vvz: 207915, periodicity: "yearly", passFail: true,
+      note: "10 ECTS, which is the whole Practical Work allowance on its own. Also listed in the CSE Bachelor and Master.",
+      counts: [{ cat: "Practical Work" }] },
+    { id: "263-0650-00L", title: "Practical Work (D-INFK semester project)", ects: 8, sem: "BOTH", exam: "none",
+      examDetail: "Ungraded semester performance; the VVZ publishes no weight breakdown",
+      lect: "Supervisors", vvz: 204550, periodicity: "every-semester", passFail: true,
+      note: "The catalogue entry for the supervised semester project - the same thing as the generic "
+          + "Practical Work row above, so plan one or the other, not both. Listed as every-semester, but the "
+          + "Spring 2027 view currently says it does not take place; arrange it with your supervisor.",
+      counts: [{ cat: "Practical Work" }] },
+
     // ------------------------------------------------------------ free electives
     { id: "263-0600-00L", title: "Research in Computer Science", ects: 5, sem: "HS", exam: "none",
       note: "Requires at least 20 ECTS earned and a GPA of 5.0 in every individual semester.",
       counts: [{ cat: "Free Electives" }] },
     { id: "263-5912-00L", title: "Empirical Research Methods for Computer Science", ects: 2, sem: "HS", exam: "none",
       examDetail: "Graded semester performance: final project, proposal and poster 50% + BYOD exam 40% + attendance 10%",
+      vvz: 206443, periodicity: "yearly",
       counts: [{ cat: "Free Electives" }] },
     { id: "252-0820-00L", title: "Information Technology in Practice", ects: 5, sem: "HS", exam: "oral",
       examDetail: "End-of-semester exam, oral 35' over Zoom in the first two weeks after the semester",
@@ -445,6 +618,47 @@ registerProgramme({
     { id: "252-0293-00L", title: "Wireless Networking and Mobile Computing", ects: 4, sem: "HS", exam: "none",
       examDetail: "Graded semester performance; no weight breakdown published",
       note: "The VVZ lists this only under CS Master Elective Courses - NOT under the Minor in Networking.",
+      counts: [{ cat: "Free Electives" }] },
+
+
+    // Newly picked up from the VVZ (Autumn 2026 / Spring 2027), December 2026. The VVZ files
+    // these under the programme-level "Elective Courses" section, which is the free-elective
+    // pool - "students can individually choose from the entire Master course offerings" - and
+    // not under any major or minor list.
+    { id: "363-1207-00L", title: "Extended Reality for Value Creation in Businesses", ects: 6, sem: "HS", exam: "none",
+      examDetail: "Graded semester performance: case presentation of an XR implementation 70% + individual report 30%",
+      lect: "F. von Wangenheim, T. Scheurer, A. Wang", vvz: 205899, periodicity: "yearly",
+      note: "A D-MTEC course run with TUM. You must pass a screening in August to join, so it cannot be "
+          + "picked up once the semester starts.",
+      counts: [{ cat: "Free Electives" }] },
+    { id: "263-5058-00L", title: "Technology and Entrepreneurship", ects: 3, sem: "FS", exam: "none",
+      examDetail: "Graded semester performance: group pitch 50% + group term paper 50%",
+      lect: "A. Ilic, A. Devos, M. Gabriel", vvz: 209735, periodicity: "yearly",
+      note: "New in Spring 2027.",
+      counts: [{ cat: "Free Electives" }] },
+    { id: "263-5053-00L", title: "Technology Investing", ects: 3, sem: "HS", exam: "none",
+      examDetail: "Graded semester performance: 15' presentation with Q&A + group work on a deal memo for an assigned case",
+      lect: "A. Ilic, A. Devos, M. Gabriel, C. Jurytko", vvz: 203744, periodicity: "yearly",
+      counts: [{ cat: "Free Electives" }] },
+    { id: "263-5054-00L", title: "Patenting Digital Innovations", ects: 1, sem: "HS", exam: "none",
+      examDetail: "Ungraded semester performance: 15' presentation with Q&A + group freedom-to-operate analysis and defence",
+      lect: "A. Ilic, B. Best", vvz: 204650, periodicity: "yearly", passFail: true,
+      counts: [{ cat: "Free Electives" }] },
+    { id: "263-5055-00L", title: "Talent Kick: From Student to Entrepreneur", ects: 3, sem: "BOTH", exam: "none",
+      examDetail: "Ungraded semester performance: founders agreement, mentor commitment and a short presentation, "
+                + "plus attendance and a short written learning summary",
+      lect: "to be announced", vvz: 204897, periodicity: "every-semester", passFail: true,
+      counts: [{ cat: "Free Electives" }] },
+    { id: "252-2111-00L", title: "Training for Programming Coaches", ects: 1, sem: "HS", exam: "none",
+      examDetail: "Ungraded semester performance: active participation, peer coachings and an instruction sheet "
+                + "for a Coding Basar challenge, all mandatory",
+      lect: "M. Dahinden, L. E. Fässler", vvz: 204211, periodicity: "yearly", passFail: true,
+      note: "Taught in German.",
+      counts: [{ cat: "Free Electives" }] },
+    { id: "263-0610-00L", title: "Research in Computer Science - Direct Doctorate", ects: 12, sem: "BOTH", exam: "none",
+      examDetail: "Graded semester performance; the VVZ publishes no weight breakdown",
+      lect: "Professors", vvz: 212178, periodicity: "every-semester",
+      note: "Open only to Direct Doctorate students; registration goes through directdoctorate@inf.ethz.ch.",
       counts: [{ cat: "Free Electives" }] },
 
     // ------------------------------------------------------------ other major/minor courses
@@ -491,6 +705,45 @@ registerProgramme({
     {"id":"263-5905-00L","title":"Mixed Reality","ects":5,"sem":"HS","exam":"?","counts":[{"cat":"Major - Elective","major":"Visual and Interactive Computing"},{"cat":"Minor","minor":"Computer Graphics"},{"cat":"Minor","minor":"Computer Vision"},{"cat":"Free Electives"}]},
     {"id":"401-3632-00L","title":"Computational Statistics","ects":8,"sem":"FS","exam":"?","counts":[{"cat":"Major - Elective","major":"Machine Intelligence"},{"cat":"Free Electives"}]},
 
+
+    // Newly picked up from the VVZ (Autumn 2026 / Spring 2027), December 2026. Their major
+    // sections were read off the VVZ section tree, so the owning major is certain.
+    { id: "263-3505-00L", title: "Sustainable Computing", ects: 6, sem: "FS", exam: "oral",
+      examDetail: "End-of-semester exam, oral 20' (60%) + course project (40%); no project submission or no "
+                + "contribution to the group work is graded 1.0 for the project part",
+      lect: "M. Friedman, M. J. Giardino, R. Jacob", vvz: 211219, periodicity: "yearly",
+      note: "New in Spring 2027. Also listed under Cyber Security Master and EEIT Master.",
+      counts: [{ cat: "Major - Elective", major: "Data Management Systems" },
+               { cat: "Minor", minor: "Data Management" }, { cat: "Minor", minor: "Machine Learning" },
+               { cat: "Minor", minor: "Networking" }, { cat: "Minor", minor: "Systems Software" },
+               { cat: "Free Electives" }] },
+    { id: "263-5911-00L", title: "Robot Learning: From Fundamentals to Foundation Models", ects: 6, sem: "FS", exam: "none",
+      examDetail: "Graded semester performance: paper presentation and moderation (group) 20% + coding assignments 40% "
+                + "+ final project (group) 40%",
+      lect: "O. Mees", vvz: 211258, periodicity: "yearly",
+      note: "New in Spring 2027. Deregistration closes at the end of week 2; staying registered without "
+          + "attending is an official fail. Also listed under Cyber Security, Data Science and Statistics Masters.",
+      counts: [{ cat: "Major - Elective", major: "Machine Intelligence" },
+               { cat: "Major - Elective", major: "Visual and Interactive Computing" },
+               { cat: "Free Electives" }] },
+    { id: "103-1100-00L", title: "Computer Vision and Artificial Intelligence for Autonomous Cars", ects: 6, sem: "HS", exam: "written",
+      examDetail: "Session exam, written 120' (50%) + compulsory group projects (50%); one A4 sheet and a simple "
+                + "non-programmable calculator allowed. A failing project grade fails the course, and you must "
+                + "then deregister from the exam",
+      lect: "C. Sakaridis", vvz: 204677, periodicity: "yearly",
+      note: "A D-BAUG course, offered as Deep Learning for Autonomous Driving up to FS2022. The repeat needs "
+          + "re-enrolment in the course, not just the exam.",
+      counts: [{ cat: "Major - Elective", major: "Visual and Interactive Computing" },
+               { cat: "Minor", minor: "Computer Vision" }, { cat: "Free Electives" }] },
+    { id: "227-0423-00L", title: "Neural Network Theory", ects: 4, sem: "HS", exam: "written",
+      examDetail: "Session exam, written 180', no aids",
+      lect: "H. Bölcskei", vvz: 204236, periodicity: "two-yearly",
+      note: "Two-yearly, and the VVZ marks it as not taking place in Autumn 2026 - so the next run is "
+          + "presumably Autumn 2027, which is not yet published. Also listed in the Mathematics, Physics, "
+          + "CSE and Statistics Masters.",
+      counts: [{ cat: "Major - Elective", major: "Machine Intelligence" },
+               { cat: "Minor", minor: "Machine Learning" }, { cat: "Free Electives" }] },
+
     // ------------------------------------------------------------ science in perspective
     { id: "851-0252-15L", title: "Network Analysis", ects: 3, sem: "HS", exam: "none",
       examDetail: "Graded semester performance", lect: "U. Brandes, G. Marmulla", vvz: 203030,
@@ -521,7 +774,6 @@ registerProgramme({
     {"id":"851-0735-14L","title":"Seminar Business Law: AI Projects","ects":2,"sem":"FS","exam":"?","vvz":198471,"note":"Recommended Science in Perspective (Type B) for D-INFK.","counts":[{"cat":"Science in Perspective"},{"cat":"Free Electives"}]},
     {"id":"851-0738-00L","title":"Intellectual Property: Introduction","ects":2,"sem":"FS","exam":"?","vvz":199917,"note":"Recommended Science in Perspective (Type B) for D-INFK.","counts":[{"cat":"Science in Perspective"},{"cat":"Free Electives"}]},
     {"id":"851-0739-01L","title":"Language Models for Law and Social Science","ects":3,"sem":"FS","exam":"?","vvz":198000,"counts":[{"cat":"Science in Perspective"},{"cat":"Free Electives"}]},
-    {"id":"851-0740-00L","title":"AI, Law, and Policy","ects":3,"sem":"FS","exam":"?","vvz":198363,"note":"Recommended Science in Perspective (Type B) for D-INFK.","counts":[{"cat":"Science in Perspective"},{"cat":"Free Electives"}]},
     {"id":"851-0742-00L","title":"Contract Design I","ects":3,"sem":"HS","exam":"?","vvz":204055,"note":"Recommended Science in Perspective (Type B) for D-INFK.","counts":[{"cat":"Science in Perspective"},{"cat":"Free Electives"}]},
     {"id":"851-0745-00L","title":"Ethics Workshop: The Impact of Digital Life on Society","ects":2,"sem":"HS","exam":"?","vvz":203657,"note":"Recommended Science in Perspective (Type B) for D-INFK.","counts":[{"cat":"Science in Perspective"},{"cat":"Free Electives"}]},
     {"id":"860-0024-00L","title":"Digital Society: Ethical, Societal and Economic Challenges","ects":3,"sem":"FS","exam":"?","vvz":198289,"note":"Recommended Science in Perspective (Type B) for D-INFK.","counts":[{"cat":"Science in Perspective"},{"cat":"Free Electives"}]},

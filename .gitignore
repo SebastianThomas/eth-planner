@@ -1,8 +1,12 @@
 .claude
 
 # Personal plans stay local. Download yours from the page; it never gets committed.
+# This also covers examples/ — a plan put there for testing stays out of the repo.
 *.json
+examples/
 *.env
 
 # local working notes, not part of the published repo
 HANDOFF.md
+
+.DS_Store

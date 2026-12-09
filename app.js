@@ -33,6 +33,46 @@
   const UNDECIDED = "(undecided)";
   const DEFAULT_SEMESTERS = ["HS26", "FS27", "HS27", "FS28"];
 
+  /* Which semester are we in right now?
+   * ETH: the autumn semester (HS) runs Sept-Dec with its exam session in Jan, so January
+   * still belongs to the PREVIOUS calendar year's HS. Feb-Jul is the spring semester (FS).
+   * August is treated as the start of the new HS.                                      */
+  function semesterForDate(d) {
+    const y = d.getFullYear(), m = d.getMonth() + 1;      // 1-12
+    if (m === 1) return "HS" + String((y - 1) % 100).padStart(2, "0");
+    if (m >= 8)  return "HS" + String(y % 100).padStart(2, "0");
+    return "FS" + String(y % 100).padStart(2, "0");
+  }
+
+  /* An override for "which semester is it", for looking ahead. Deliberately session-only:
+   * it lives in memory, never in localStorage and never in the downloaded JSON, so it
+   * cannot freeze a date into a saved plan. A reload returns to following the clock. */
+  let semesterLens = null;
+
+  /** What the clock says, clamped to the semesters the user actually plans. */
+  function currentSemesterAuto() {
+    const list = state.profile.semesters;
+    const today = semesterForDate(new Date());
+    if (list.includes(today)) return today;
+    return list[0] || UNDECIDED;
+  }
+
+  /** The semester the user is in. A set lens wins, otherwise the clock decides. */
+  function currentSemester() {
+    const list = state.profile.semesters;
+    if (semesterLens && list.includes(semesterLens)) return semesterLens;
+    return currentSemesterAuto();
+  }
+
+  /** Position of a semester in the user's ordered list; -1 if unknown/undecided. */
+  function semIndex(sem) { return state.profile.semesters.indexOf(sem); }
+
+  /** Is this entry in a semester later than the current one? */
+  function isLater(e) {
+    const cur = semIndex(currentSemester()), own = semIndex(e.semester);
+    return cur >= 0 && own >= 0 && own > cur;
+  }
+
   /* ------------------------------------------------------------ state */
 
   let programmes = (window.PLANNER_PROGRAMMES || []).slice();
@@ -98,6 +138,10 @@
       const raw = s.workspaces[id] || {}, clean = blankWorkspace();
       Object.assign(clean.profile, raw.profile || {});
       if (!Array.isArray(clean.profile.semesters) || !clean.profile.semesters.length) clean.profile.semesters = DEFAULT_SEMESTERS.slice();
+      // The "current semester" lens is a view setting, not part of the plan, so it is
+      // never saved. A stored value would go stale in silence: a plan written in HS26
+      // would still claim HS26 next spring. Drop it if an older file carries one.
+      delete clean.profile.currentSemester;
       Object.assign(clean.preferences, raw.preferences || {});
       clean.plan = (raw.plan && typeof raw.plan === "object") ? raw.plan : {};
       s.workspaces[id] = clean;
@@ -228,6 +272,13 @@
     return entries(statuses).filter(e => e.category === cat).reduce((a, e) => a + e.ects, 0);
   }
 
+  /** Provisional credits in a category, split by time against the current semester. */
+  function provLater(cat) {
+    return entries(PROVISIONAL).filter(e => e.category === cat && isLater(e))
+      .reduce((a, e) => a + e.ects, 0);
+  }
+  function provNow(cat) { return sumBy(PROVISIONAL, cat) - provLater(cat); }
+
   function groupSum(statuses, g) {
     return g.members.reduce((a, m) => a + sumBy(statuses, m), 0);
   }
@@ -237,7 +288,11 @@
     const t = {
       earned: sum(EARNED), provisional: sum(PROVISIONAL), outstanding: sum(OUTSTANDING),
     };
-    t.now = sum(["Registered"]); t.later = sum(["Fixed"]);
+    // "This semester" vs "Later" is a question about TIME, not status: a course registered
+    // for next spring is provisional but it is not this semester's workload.
+    const prov = entries(PROVISIONAL);
+    t.later = prov.filter(isLater).reduce((a, e) => a + e.ects, 0);
+    t.now = t.provisional - t.later;
     t.settled = t.earned + t.provisional;
     t.live = t.settled + t.outstanding;
     // kept for the older call sites
@@ -373,6 +428,18 @@
       }
     }
 
+    const cur = currentSemester(), curIdx = semIndex(cur);
+    const stale = entries(PROVISIONAL).filter(e => {
+      const i = semIndex(e.semester);
+      return curIdx >= 0 && i >= 0 && i < curIdx;
+    });
+    if (stale.length) {
+      out.push({ level: "warn", title: "Past semesters still open",
+        text: `${stale.length} course(s) are still marked Registered or Fixed in a semester before `
+            + `${cur}: ${stale.map(e => `${e.course.title} (${e.semester})`).join(", ")}. `
+            + `Set them to Completed and add the grade, or to Dropped.` });
+    }
+
     const parked = Object.keys(state.plan).filter(id =>
       CAT[id] && ["Considering", "Waitlist"].includes(state.plan[id].status));
     if (parked.length) {
@@ -394,7 +461,9 @@
         text: `${g.ungraded} completed course(s) have no grade, so they are outside the average.` });
     }
 
-    const rare = entries(COUNTED).filter(e => {
+    // Only courses still ahead of you: once a rare course is passed there is nothing left
+    // to defer, so the warning would be noise.
+    const rare = entries(PROVISIONAL.concat(OUTSTANDING)).filter(e => {
       const d = PERIODICITY[e.course.periodicity];
       return d && d.risk;
     });
@@ -440,6 +509,13 @@
     $("#f-name").value = state.profile.name || "";
     $("#f-sid").value = state.profile.studentId || "";
     $("#f-semesters").value = state.profile.semesters.join(", ");
+    const derived = semesterForDate(new Date()), auto = currentSemesterAuto();
+    const autoLabel = derived === auto ? `Auto \u2014 ${derived} (today)`
+                                       : `Auto \u2014 ${auto} (today is ${derived}, not in your list)`;
+    $("#f-current").innerHTML =
+      `<option value=""${semesterLens ? "" : " selected"}>${esc(autoLabel)}</option>` +
+      state.profile.semesters.map(x =>
+        `<option value="${esc(x)}"${x === semesterLens ? " selected" : ""}>${esc(x)}</option>`).join("");
     $("#f-maxects").value = pref("maxEctsPerSemester") ?? "";
     $("#f-maxorals").value = pref("maxOralsPerSemester") ?? "";
     const opt = (list, val) => `<option value=""${!val ? " selected" : ""}>&mdash; none &mdash;</option>` +
@@ -507,12 +583,14 @@
     };
     for (const c of categoryList()) {
       if (c.key === "(not counted)") continue;
-      push(c.key, c.req, sumBy(EARNED, c.key), sumBy(["Registered"], c.key),
-           sumBy(["Fixed"], c.key), sumBy(TIER.live, c.key), c.note, false);
+      push(c.key, c.req, sumBy(EARNED, c.key), provNow(c.key), provLater(c.key),
+           sumBy(TIER.live, c.key), c.note, false);
       for (const g of prog.groups || []) {
         if (g.members[g.members.length - 1] === c.key) {
-          push(g.key, g.req, groupSum(EARNED, g), groupSum(["Registered"], g),
-               groupSum(["Fixed"], g), groupSum(TIER.live, g), g.note, true);
+          push(g.key, g.req, groupSum(EARNED, g),
+               g.members.reduce((a, m) => a + provNow(m), 0),
+               g.members.reduce((a, m) => a + provLater(m), 0),
+               groupSum(TIER.live, g), g.note, true);
         }
       }
     }
@@ -774,9 +852,13 @@
     else if (t.id === "f-sid") state.profile.studentId = t.value.trim();
     else if (t.id === "f-major") state.profile.major = t.value;
     else if (t.id === "f-minor") state.profile.minor = t.value;
+    else if (t.id === "f-current") semesterLens = t.value || null;   // view only, never saved
     else if (t.id === "f-semesters") {
       const list = t.value.split(",").map(s => s.trim()).filter(Boolean).filter(uniq);
       state.profile.semesters = list.length ? list : DEFAULT_SEMESTERS.slice();
+      if (semesterLens && !state.profile.semesters.includes(semesterLens)) {
+        semesterLens = null;                       // fall back to following the clock
+      }
       for (const id of Object.keys(state.plan)) {
         if (!state.profile.semesters.includes(state.plan[id].semester)) state.plan[id].semester = UNDECIDED;
       }

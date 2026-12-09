@@ -189,5 +189,6 @@ registerProgramme({
     {"id":"851-0252-13L","title":"Network Modeling","ects":3,"sem":"FS","exam":"?","vvz":200272,"note":"Recommended Science in Perspective (Type B) for D-INFK.","counts":[{"cat":"Science in Perspective (GESS)"}]},
     {"id":"851-0390-00L","title":"Human-Centered IT Security and Privacy","ects":3,"sem":"FS","exam":"?","vvz":200275,"note":"Recommended Science in Perspective (Type B) for D-INFK.","counts":[{"cat":"Science in Perspective (GESS)"}]},
     {"id":"851-0125-65L","title":"A Sampler of Histories and Philosophies of Mathematics","ects":3,"sem":"FS","exam":"?","vvz":200427,"note":"Recommended Science in Perspective (Type B) for D-INFK.","counts":[{"cat":"Science in Perspective (GESS)"}]},
+    {"id":"252-2111-00L","title":"Training for Programming Coaches","ects":1,"sem":"HS","exam":"none","examDetail":"Ungraded semester performance: active participation, peer coachings and an instruction sheet for a Coding Basar challenge, all mandatory","lect":"M. Dahinden, L. E. Fässler","vvz":204211,"periodicity":"yearly","passFail":true,"note":"Taught in German. The VVZ files it under Minor Courses, which this programme accredits as Ergänzung.","counts":[{"cat":"Complementary courses (Ergänzung)"}]},
   ],
 });
