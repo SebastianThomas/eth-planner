@@ -85,11 +85,12 @@
       profile: { name: "", studentId: "", major: "", minor: "", semesters: DEFAULT_SEMESTERS.slice() },
       preferences: { maxEctsPerSemester: null, maxOralsPerSemester: null },
       plan: {},
+      acknowledgedWarnings: [],
     };
   }
 
   function attachWorkspaceAccessors(s) {
-    for (const key of ["profile", "preferences", "plan"]) {
+    for (const key of ["profile", "preferences", "plan", "acknowledgedWarnings"]) {
       Object.defineProperty(s, key, { configurable: true,
         get() { return s.workspaces[s.programmeId][key]; },
         set(value) { s.workspaces[s.programmeId][key] = value; } });
@@ -145,6 +146,9 @@
       delete clean.profile.currentSemester;
       Object.assign(clean.preferences, raw.preferences || {});
       clean.plan = (raw.plan && typeof raw.plan === "object") ? raw.plan : {};
+      if (Array.isArray(raw.acknowledgedWarnings)) {
+        clean.acknowledgedWarnings = [...new Set(raw.acknowledgedWarnings.filter(key => typeof key === "string"))];
+      }
       // Keep progress when a catalogue replaces a placeholder with an official course code.
       for (const [oldId, newId] of Object.entries(def?.courseAliases || {})) {
         if (!Object.hasOwn(clean.plan, oldId)) continue;
@@ -334,7 +338,8 @@
 
   /** Credit-weighted average, the way the regulations compute the final grade. */
   function gpa(filter) {
-    let num = 0, den = 0, counted = 0, ungraded = 0;
+    let num = 0, den = 0, counted = 0;
+    const ungradedIds = [];
     const scope = gradeScope();
     for (const e of entries(COUNTED)) {
       if (!countsTowardDegree(e)) continue;
@@ -342,10 +347,10 @@
       if (scope && !scope.includes(e.category)) continue;   // outside the graded categories
       if (e.course.passFail) continue;          // pass/fail never enters an average
       const g = gradeOf(e.id);
-      if (g === null) { if (EARNED.includes(e.status)) ungraded++; continue; }
+      if (g === null) { if (EARNED.includes(e.status)) ungradedIds.push(e.id); continue; }
       num += g * e.ects; den += e.ects; counted++;
     }
-    return { value: den ? num / den : null, credits: den, courses: counted, ungraded };
+    return { value: den ? num / den : null, credits: den, courses: counted, ungraded: ungradedIds.length, ungradedIds };
   }
 
   function fmtGrade(v) { return v === null ? "\u2013" : v.toFixed(2); }
@@ -374,6 +379,10 @@
     const out = [];
     if (!prog) return [{ level: "bad", title: "No programme", text: "No programme definition is loaded." }];
     const t = totals();
+    // Use the facts behind a warning as its key so an acknowledgement only covers
+    // the condition the user saw. Sorting course IDs keeps plan order irrelevant.
+    const warn = (key, title, text) => out.push({ key: JSON.stringify(key), level: "warn", title, text });
+    const ids = courses => courses.map(e => e.id).sort();
 
     for (const c of categoryList()) {
       if (c.key === "(not counted)") continue;
@@ -381,7 +390,8 @@
       if (c.req && live < c.req) {
         out.push({ level: "bad", title: c.key, text: `${live} of ${c.req} ECTS even counting open items. Short by ${c.req - live}.` });
       } else if (c.req && fixed < c.req) {
-        out.push({ level: "warn", title: c.key, text: `${fixed} of ${c.req} settled; reaches ${live} once the open items land.` });
+        warn(["category", c.key, c.req, fixed, live], c.key,
+             `${fixed} of ${c.req} settled; reaches ${live} once the open items land.`);
       }
       if (Number.isFinite(c.max) && live > c.max) {
         out.push({ level: "bad", title: c.key, text: `${live} ECTS assigned but at most ${c.max} may be accredited.` });
@@ -391,7 +401,8 @@
     for (const g of prog.groups || []) {
       const live = groupSum(TIER.live, g), fixed = groupSum(TIER.fixed, g);
       if (live < g.req) out.push({ level: "bad", title: g.key, text: `${live} of ${g.req} ECTS, even counting open items.` });
-      else if (fixed < g.req) out.push({ level: "warn", title: g.key, text: `${fixed} of ${g.req} settled; reaches ${live} with the open items.` });
+      else if (fixed < g.req) warn(["group", g.key, g.req, fixed, live], g.key,
+                                  `${fixed} of ${g.req} settled; reaches ${live} with the open items.`);
     }
 
     if (t.live < prog.totalRequired) {
@@ -404,10 +415,15 @@
     if (need !== null && t.beforeFinal < need) {
       const gap = need - t.beforeFinal;
       const allow = prog.finalProject.maxMissingAtStart || 0;
-      out.push({ level: gap > allow ? "bad" : "warn", title: `Before the ${prog.finalProject.category.toLowerCase()}`,
-        text: `${t.beforeFinal} of ${need} ECTS outside it. ` + (gap > allow
-          ? `${gap} missing - more than the ${allow} the regulations allow at registration.`
-          : `${gap} missing, inside the ${allow}-ECTS allowance, but you still need ${prog.totalRequired} to graduate.`) });
+      const title = `Before the ${prog.finalProject.category.toLowerCase()}`;
+      const progress = `${t.beforeFinal} of ${need} ECTS outside it. `;
+      if (gap > allow) {
+        out.push({ level: "bad", title,
+          text: progress + `${gap} missing - more than the ${allow} the regulations allow at registration.` });
+      } else {
+        warn(["final-project", prog.finalProject.category, need, allow, gap, prog.totalRequired], title,
+             progress + `${gap} missing, inside the ${allow}-ECTS allowance, but you still need ${prog.totalRequired} to graduate.`);
+      }
     }
 
     for (const r of (prog.rules && prog.rules.atMostOne) || []) {
@@ -420,14 +436,16 @@
       const inS = entries(TIER.live).filter(e => e.semester === s);
       const load = inS.reduce((a, e) => a + e.ects, 0);
       const orals = inS.filter(e => e.course.exam === "oral").length;
-      if (maxE && load > maxE) out.push({ level: "warn", title: s, text: `${load} ECTS - above your ${maxE} limit.` });
+      if (maxE && load > maxE) {
+        warn(["semester-ects", s, load, maxE], s, `${load} ECTS - above your ${maxE} limit.`);
+      }
       if (maxO !== null && maxO !== undefined && orals > maxO) {
-        out.push({ level: "warn", title: s, text: `${orals} oral exams - above your limit of ${maxO}.` });
+        warn(["semester-orals", s, orals, maxO], s, `${orals} oral exams - above your limit of ${maxO}.`);
       }
     }
 
     const undec = entries(TIER.live).filter(e => e.semester === UNDECIDED);
-    if (undec.length) out.push({ level: "warn", title: "Unscheduled", text: `${undec.length} item(s) have no semester yet.` });
+    if (undec.length) warn(["unscheduled", ids(undec)], "Unscheduled", `${undec.length} item(s) have no semester yet.`);
 
     if (prog.remainder && Array.isArray(prog.remainder.allowedCategories)) {
       const allowed = prog.remainder.allowedCategories;
@@ -438,10 +456,11 @@
         if (surplus > 0) stray.push(`${surplus} in ${c.key}`);
       }
       if (stray.length) {
-        out.push({ level: "warn", title: "Credits that may not count",
-          text: `The ${prog.remainder.credits} credits topping you up to ${prog.totalRequired} may only be `
-              + `earned in: ${allowed.join(", ")}. You have surplus outside that — ${stray.join("; ")} — `
-              + `which the regulations may not count toward the total.` });
+        warn(["remainder", prog.remainder.credits, prog.totalRequired, [...allowed].sort(), stray.slice().sort()],
+             "Credits that may not count",
+             `The ${prog.remainder.credits} credits topping you up to ${prog.totalRequired} may only be `
+             + `earned in: ${allowed.join(", ")}. You have surplus outside that — ${stray.join("; ")} — `
+             + `which the regulations may not count toward the total.`);
       }
     }
 
@@ -451,18 +470,19 @@
       return curIdx >= 0 && i >= 0 && i < curIdx;
     });
     if (stale.length) {
-      out.push({ level: "warn", title: "Past semesters still open",
-        text: `${stale.length} course(s) are still marked Registered or Fixed in a semester before `
-            + `${cur}: ${stale.map(e => `${e.course.title} (${e.semester})`).join(", ")}. `
-            + `Set them to Completed and add the grade, or to Dropped.` });
+      warn(["past-semesters", cur, stale.map(e => JSON.stringify([e.id, e.semester])).sort()],
+           "Past semesters still open",
+           `${stale.length} course(s) are still marked Registered or Fixed in a semester before `
+           + `${cur}: ${stale.map(e => `${e.course.title} (${e.semester})`).join(", ")}. `
+           + `Set them to Completed and add the grade, or to Dropped.`);
     }
 
     const parked = Object.keys(state.plan).filter(id =>
       CAT[id] && ["Considering", "Waitlist"].includes(state.plan[id].status));
     if (parked.length) {
-      out.push({ level: "warn", title: "Not counted yet",
-        text: `${parked.length} course(s) are Considering or Waitlist, so they add no credits. ` +
-              `Set them to Open once you commit.` });
+      warn(["parked", parked.sort()], "Not counted yet",
+           `${parked.length} course(s) are Considering or Waitlist, so they add no credits. ` +
+           `Set them to Open once you commit.`);
     }
 
     const misplaced = entries(TIER.live).filter(e => e.category !== NOT_COUNTED && !countsTowardDegree(e));
@@ -473,8 +493,8 @@
 
     const g = gpa();
     if (g.ungraded) {
-      out.push({ level: "warn", title: "Missing grades",
-        text: `${g.ungraded} completed course(s) have no grade, so they are outside the average.` });
+      warn(["missing-grades", g.ungradedIds.sort()], "Missing grades",
+           `${g.ungraded} completed course(s) have no grade, so they are outside the average.`);
     }
 
     // Only courses still ahead of you: once a rare course is passed there is nothing left
@@ -483,16 +503,16 @@
       const d = PERIODICITY[e.course.periodicity];
       return d && d.risk;
     });
-    if (rare.length) {
-      out.push({ level: "warn", title: "Cannot be deferred a year",
-        text: rare.map(e => `${e.course.title} is ${PERIODICITY[e.course.periodicity].label}`).join("; ") +
-              ". Dropping one of these costs more than a single year." });
+    for (const e of rare) {
+      const { periodicity, title, vvz, vvzSem } = e.course;
+      const detail = periodicity === "non-recurring" ? "is a one-off course." : "is offered every two years.";
+      warn(["course-offering", e.id, periodicity, vvz, vvzSem, e.semester], "Cannot be deferred a year", `${title} ${detail}`);
     }
 
     const unk = entries(TIER.live).filter(e => e.course.exam === "?");
     if (unk.length) {
-      out.push({ level: "warn", title: "Unverified assessment",
-        text: `${unk.length} course(s) have no confirmed assessment mode: ` + unk.map(e => e.course.title).join(", ") + "." });
+      warn(["unverified-assessments", ids(unk)], "Unverified assessment",
+           `${unk.length} course(s) have no confirmed assessment mode: ` + unk.map(e => e.course.title).join(", ") + ".");
     }
 
     if (!Object.keys(state.plan).length) {
@@ -576,8 +596,22 @@
   }
 
   function renderAlerts() {
-    $("#alerts").innerHTML = buildAlerts().map(a =>
-      `<div class="alert ${a.level}"><b>${esc(a.title)}</b><span>${esc(a.text)}</span></div>`).join("");
+    const el = $("#alerts"), expanded = el.querySelector("details")?.open;
+    const saved = new Set(state.acknowledgedWarnings);
+    const active = [], acknowledged = [];
+    for (const alert of buildAlerts()) {
+      const isAcknowledged = saved.has(alert.key);
+      const label = isAcknowledged ? "Restore" : "Acknowledge";
+      const action = alert.key ? `<button type="button" class="btn ghost sm alert-action"
+        data-warning-key="${esc(alert.key)}" aria-label="${esc(`${label} ${alert.title}. ${alert.text}`)}">${label}</button>` : "";
+      const row = `<div class="alert ${isAcknowledged ? "acknowledged" : alert.level}">
+        <div><b>${esc(alert.title)}</b> <span>${esc(alert.text)}</span></div>${action}</div>`;
+      (isAcknowledged ? acknowledged : active).push(row);
+    }
+    el.innerHTML = active.join("") + (acknowledged.length
+      ? `<details class="acknowledged-warnings"${expanded ? " open" : ""}>
+           <summary>Acknowledged warnings (${acknowledged.length})</summary>${acknowledged.join("")}
+         </details>` : "");
   }
 
   function renderCategories() {
@@ -894,6 +928,21 @@
   document.addEventListener("input", e => { if (e.target.id === "cat-search") renderCatalogue(); });
 
   document.addEventListener("click", e => {
+    const warning = e.target.closest("#alerts [data-warning-key]");
+    if (warning) {
+      const key = warning.dataset.warningKey;
+      const saved = new Set(state.acknowledgedWarnings);
+      const restored = saved.delete(key);
+      if (!restored) saved.add(key);
+      state.acknowledgedWarnings = [...saved];
+      renderAlerts();
+      save();
+      const next = restored
+        ? Array.from($("#alerts").querySelectorAll("[data-warning-key]")).find(button => button.dataset.warningKey === key)
+        : $("#alerts summary");
+      next?.focus();
+      return;
+    }
     const add = e.target.closest("[data-add]");
     if (add) {
       const c = CAT[add.dataset.add], cats = eligibleCats(c);

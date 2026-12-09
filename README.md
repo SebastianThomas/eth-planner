@@ -47,6 +47,8 @@ Pick your programme, major and minor; add courses; assign each one a **category*
   into an opt-out status. Their completion and semester can still be updated normally.
 - **Personal constraints too.** Set a maximum ECTS and a maximum number of oral exams per semester;
   the semester table flags breaches.
+- **Acknowledge warnings.** Move a warning to the collapsed list and restore it there at any time.
+  Acknowledgements travel with the plan, and changed conditions can raise a fresh warning.
 - **Assessment modes.** Plan around oral and written exams or coursework. The planner flags
   courses whose assessment mode is unverified.
 - **Offering frequency.** Courses carry a periodicity, and the ones that are *two-yearly* or

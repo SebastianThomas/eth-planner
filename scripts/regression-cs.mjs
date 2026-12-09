@@ -27,7 +27,10 @@ const EXPECTED = {
   // duplicate row for 851-0740-00L in favour of the verified one.
   // 38 previously unverified assessments confirmed against the VVZ, then nine more
   // with explicit components or archived assessment pages in the follow-up check.
-  exams: { written: 58, oral: 30, none: 57, "?": 17 },
+  // The next assessment pass resolved seven more entries and added the required oral
+  // presentations for two seminars previously described as graded semester performance.
+  // Course sites, a syllabus and a matching archived offering resolved five more.
+  exams: { written: 61, oral: 40, none: 56, "?": 5 },
   minimaSum: 92,          // sum of category req
   groupExcess: 10,        // "Major total" 26 minus (Core 16 + Elective 0)
   remainderCredits: 18,   // 92 + 10 + 18 = 120
