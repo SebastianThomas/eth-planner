@@ -136,6 +136,7 @@
     for (const def of s.customProgrammes) registerCustom(def);
     for (const id of Object.keys(s.workspaces)) {
       const raw = s.workspaces[id] || {}, clean = blankWorkspace();
+      const def = programmes.find(p => p.id === id);
       Object.assign(clean.profile, raw.profile || {});
       if (!Array.isArray(clean.profile.semesters) || !clean.profile.semesters.length) clean.profile.semesters = DEFAULT_SEMESTERS.slice();
       // The "current semester" lens is a view setting, not part of the plan, so it is
@@ -144,6 +145,16 @@
       delete clean.profile.currentSemester;
       Object.assign(clean.preferences, raw.preferences || {});
       clean.plan = (raw.plan && typeof raw.plan === "object") ? raw.plan : {};
+      // Keep progress when a catalogue replaces a placeholder with an official course code.
+      for (const [oldId, newId] of Object.entries(def?.courseAliases || {})) {
+        if (!Object.hasOwn(clean.plan, oldId)) continue;
+        if (!Object.hasOwn(clean.plan, newId)) clean.plan[newId] = clean.plan[oldId];
+        delete clean.plan[oldId];
+      }
+      const minorAliases = def?.minorAliases || {};
+      if (Object.hasOwn(minorAliases, clean.profile.minor)) {
+        clean.profile.minor = minorAliases[clean.profile.minor];
+      }
       s.workspaces[id] = clean;
     }
     return attachWorkspaceAccessors(s);
@@ -268,13 +279,17 @@
       .map(id => ({ id, ...state.plan[id], course: CAT[id], ects: ectsOf(id) }));
   }
 
+  function countsTowardDegree(e) {
+    return e.category !== NOT_COUNTED && eligibleCats(e.course).includes(e.category);
+  }
+
   function sumBy(statuses, cat) {
-    return entries(statuses).filter(e => e.category === cat).reduce((a, e) => a + e.ects, 0);
+    return entries(statuses).filter(e => e.category === cat && countsTowardDegree(e)).reduce((a, e) => a + e.ects, 0);
   }
 
   /** Provisional credits in a category, split by time against the current semester. */
   function provLater(cat) {
-    return entries(PROVISIONAL).filter(e => e.category === cat && isLater(e))
+    return entries(PROVISIONAL).filter(e => e.category === cat && countsTowardDegree(e) && isLater(e))
       .reduce((a, e) => a + e.ects, 0);
   }
   function provNow(cat) { return sumBy(PROVISIONAL, cat) - provLater(cat); }
@@ -283,14 +298,15 @@
     return g.members.reduce((a, m) => a + sumBy(statuses, m), 0);
   }
 
-  function totals() {
-    const sum = sts => entries(sts).reduce((a, e) => a + e.ects, 0);
+  function totals({ includeWorkload = false } = {}) {
+    const inScope = sts => entries(sts).filter(e => includeWorkload || countsTowardDegree(e));
+    const sum = sts => inScope(sts).reduce((a, e) => a + e.ects, 0);
     const t = {
       earned: sum(EARNED), provisional: sum(PROVISIONAL), outstanding: sum(OUTSTANDING),
     };
     // "This semester" vs "Later" is a question about TIME, not status: a course registered
     // for next spring is provisional but it is not this semester's workload.
-    const prov = entries(PROVISIONAL);
+    const prov = inScope(PROVISIONAL);
     t.later = prov.filter(isLater).reduce((a, e) => a + e.ects, 0);
     t.now = t.provisional - t.later;
     t.settled = t.earned + t.provisional;
@@ -298,8 +314,8 @@
     // kept for the older call sites
     t.done = t.earned; t.fixed = t.settled; t.open = t.outstanding; t.registeredFixed = t.provisional;
     const fpCat = prog && prog.finalProject ? prog.finalProject.category : null;
-    t.beforeFinal = entries(COUNTED).filter(e => e.category !== fpCat).reduce((a, e) => a + e.ects, 0);
-    t.beforeFinalEarned = entries(EARNED).filter(e => e.category !== fpCat).reduce((a, e) => a + e.ects, 0);
+    t.beforeFinal = inScope(COUNTED).filter(e => e.category !== fpCat).reduce((a, e) => a + e.ects, 0);
+    t.beforeFinalEarned = inScope(EARNED).filter(e => e.category !== fpCat).reduce((a, e) => a + e.ects, 0);
     return t;
   }
 
@@ -321,6 +337,7 @@
     let num = 0, den = 0, counted = 0, ungraded = 0;
     const scope = gradeScope();
     for (const e of entries(COUNTED)) {
+      if (!countsTowardDegree(e)) continue;
       if (filter && !filter(e)) continue;
       if (scope && !scope.includes(e.category)) continue;   // outside the graded categories
       if (e.course.passFail) continue;          // pass/fail never enters an average
@@ -366,7 +383,7 @@
       } else if (c.req && fixed < c.req) {
         out.push({ level: "warn", title: c.key, text: `${fixed} of ${c.req} settled; reaches ${live} once the open items land.` });
       }
-      if (c.max && live > c.max) {
+      if (Number.isFinite(c.max) && live > c.max) {
         out.push({ level: "bad", title: c.key, text: `${live} ECTS assigned but at most ${c.max} may be accredited.` });
       }
     }
@@ -394,7 +411,7 @@
     }
 
     for (const r of (prog.rules && prog.rules.atMostOne) || []) {
-      const n = entries(TIER.live).filter(e => e.category === r.category).length;
+      const n = entries(TIER.live).filter(e => e.category === r.category && countsTowardDegree(e)).length;
       if (n > 1) out.push({ level: "bad", title: r.category, text: `${n} assigned. ${r.note || "Only one may be accredited."}` });
     }
 
@@ -448,11 +465,10 @@
               `Set them to Open once you commit.` });
     }
 
-    const misplaced = entries(TIER.live).filter(e =>
-      e.category !== "(not counted)" && !eligibleCats(e.course).includes(e.category));
+    const misplaced = entries(TIER.live).filter(e => e.category !== NOT_COUNTED && !countsTowardDegree(e));
     if (misplaced.length) {
       out.push({ level: "bad", title: "Category not allowed",
-        text: misplaced.map(e => `${e.course.title} cannot count as "${e.category}" with your major/minor`).join("; ") + "." });
+        text: misplaced.map(e => `${e.course.title} cannot count as "${e.category}" for your current selection`).join("; ") + "." });
     }
 
     const g = gpa();
@@ -476,7 +492,7 @@
     const unk = entries(TIER.live).filter(e => e.course.exam === "?");
     if (unk.length) {
       out.push({ level: "warn", title: "Unverified assessment",
-        text: `${unk.length} course(s) have an assessment mode nobody has checked: ` + unk.map(e => e.course.title).join(", ") + "." });
+        text: `${unk.length} course(s) have no confirmed assessment mode: ` + unk.map(e => e.course.title).join(", ") + "." });
     }
 
     if (!Object.keys(state.plan).length) {
@@ -520,6 +536,7 @@
     $("#f-maxorals").value = pref("maxOralsPerSemester") ?? "";
     const opt = (list, val) => `<option value=""${!val ? " selected" : ""}>&mdash; none &mdash;</option>` +
       list.map(x => `<option${x === val ? " selected" : ""}>${esc(x)}</option>`).join("");
+    $("#f-major-label").textContent = prog.majorLabel || "Major";
     $("#f-major").innerHTML = opt(prog.majors || [], state.profile.major);
     $("#f-minor").innerHTML = opt(prog.minors || [], state.profile.minor);
 
@@ -531,7 +548,7 @@
 
     $("#brandsub").textContent = [
       state.profile.name, prog.name, prog.institution, prog.regulations,
-      state.profile.major && `major ${state.profile.major}`,
+      state.profile.major && `${(prog.majorLabel || "Major").toLowerCase()} ${state.profile.major}`,
       state.profile.minor && `minor ${state.profile.minor}`,
     ].filter(Boolean).join(" · ");
   }
@@ -658,7 +675,7 @@
         button.addEventListener("blur", () => { focused = null; preview(); });
       });
     });
-    const t = totals(), g = gpa();
+    const t = totals({ includeWorkload: true }), g = gpa();
     $("#sem-total").innerHTML = `<tr><td><strong>All semesters</strong></td>
       <td class="num"><strong>${t.earned}</strong></td><td class="num"><strong>${t.provisional}</strong></td>
       <td class="num${t.outstanding ? " credit-pending" : ""}"><strong>${t.outstanding}</strong></td><td class="num"><strong>${t.live}</strong></td>
@@ -678,6 +695,10 @@
     $("#plan-empty").hidden = visible.length > 0;
     $("#plan-table tbody").innerHTML = visible.map(id => {
       const p = state.plan[id], c = CAT[id];
+      const vvzSemester = /^\d{4}[SW]$/.test(c.vvzSem) ? c.vvzSem : (c.sem === "FS" ? "2026S" : "2026W");
+      const vvzLink = /^\d+$/.test(c.vvz)
+        ? ` &middot; <a href="https://www.vvz.ethz.ch/Vorlesungsverzeichnis/lerneinheit.view?lerneinheitId=${c.vvz}&semkez=${vvzSemester}&lang=en" target="_blank" rel="noopener">VVZ</a>`
+        : "";
       const tier = TIER_OF[p.status];
       // every category is listed so the shape of the programme stays visible,
       // but the ones this course cannot count in for your major/minor are disabled
@@ -688,7 +709,7 @@
         <td><div class="ctitle">${esc(c.title)}${c.foreignFrom
             ? ` <span class="warnicon" tabindex="0" title="${esc(`From ${c.foreignFrom}, not this programme's own list. ${FOREIGN_WARNING}`)}">&#9888;</span>`
             : ""}</div>
-          <div class="cid">${esc(c.id)}${c.vvz ? ` &middot; <a href="https://www.vvz.ethz.ch/Vorlesungsverzeichnis/lerneinheit.view?lerneinheitId=${c.vvz}&semkez=${c.sem === "FS" ? "2026S" : "2026W"}&lang=en" target="_blank" rel="noopener">VVZ</a>` : ""}</div>
+          <div class="cid">${esc(c.id)}${vvzLink}</div>
           ${c.examDetail ? `<div class="cnote">${esc(c.examDetail)}</div>` : ""}
           ${c.note ? `<div class="cnote">${esc(c.note)}</div>` : ""}</td>
         <td class="num">${c.flexEcts

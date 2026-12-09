@@ -47,8 +47,8 @@ Pick your programme, major and minor; add courses; assign each one a **category*
   into an opt-out status. Their completion and semester can still be updated normally.
 - **Personal constraints too.** Set a maximum ECTS and a maximum number of oral exams per semester;
   the semester table flags breaches.
-- **Assessment is first class.** Every course is tagged oral / written / no exam, so you can plan
-  around exam style, not just credits.
+- **Assessment modes.** Plan around oral and written exams or coursework. The planner flags
+  courses whose assessment mode is unverified.
 - **Offering frequency.** Courses carry a periodicity, and the ones that are *two-yearly* or
   *one-off* are called out — dropping those costs far more than a single year.
 
@@ -91,8 +91,8 @@ The key idea is `counts`, which makes a course's value depend on your track:
 
 Other fields: `sem` is `HS` / `FS` / `BOTH` / `NA`; `exam` is `oral` / `written` / `none` / `?`;
 `flexEcts: [8, 10]` makes the credit value editable within a band (for a project whose size you
-negotiate); `passFail: true` keeps a course out of the grade average; `vvz` links to the ETH course
-catalogue.
+negotiate); `passFail: true` keeps a course out of the grade average. `vvz` is the ETH catalogue
+offering ID, and `vvzSem` is the semester for that ID, for example `"2027S"`.
 
 ## Deployment
 
@@ -124,19 +124,17 @@ courses that can never be assigned. Run it locally before pushing.
 
 ## Data quality
 
-The ETH programme file draws its credit rules from the D-INFK Study Guide MSc CS 2020 (March 2026)
-and its course data from the ETH course catalogue (VVZ) for Autumn Semester 2026 and Spring
-Semester 2026.
+The programme files list their sources. Course listings and individual assessment pages were
+checked against the ETH course catalogue (VVZ), including Autumn Semester 2026 and Spring
+Semester 2027. Plans may retain earlier offerings. Open-ended categories may have a shortlist
+alongside the courses explicitly listed for the programme.
 
 The `counts` tags are complete for the **Secure and Reliable Systems** and **Theoretical Computer
 Science** tracks, which were checked course by course against the VVZ "Offered in" table. Other
 majors and minors are selectable but only partially tagged — additions welcome.
 
-**Every one of the 61 catalogue entries has a VVZ-verified assessment mode** — 28 written, 14 oral,
-19 with no session exam at all — along with the coursework breakdown where the catalogue publishes
-one. Two entries carry data from an earlier run because the course did not take place in the
-current year (Concepts of Object-Oriented Programming, Algorithmics for Hard Problems); both say so
-in their note, and ETH can change the format when a course returns.
+Assessment entries use `?` where the format is unclear, missing or still awaiting verification.
+The VVZ links identify the offering behind the entry where a catalogue ID is available.
 
 Note that `exam: "oral"` marks any *oral assessment*, not only a session exam: Hardware Security and
 Guarantees for Machine Learning have no session exam but are graded partly by oral assessments, and

@@ -24,7 +24,10 @@
  * maxAccreditable    ceiling on credits that may be accredited
  * finalProject       { category, credits, maxMissingAtStart }
  * majors[]           selectable majors (may be empty)
+ * majorLabel         optional name for the major selector (for example, "Application area")
  * minors[]           selectable minors (may be empty)
+ * minorAliases       optional map of former minor names to current names or "" if retired
+ * courseAliases      optional map of retired course IDs to their replacements in this catalogue
  * categories[]       { key, req, max, note }
  * groups[]           { key, members[], req, note }   e.g. major core + elective >= 26
  * remainder          { credits, allowedCategories[] } - the credits topping the plan up to
@@ -37,8 +40,10 @@
  *
  * A course:
  *   id, title, ects, sem ("HS"|"FS"|"BOTH"|"NA"), exam ("oral"|"written"|"none"|"?"),
- *   examDetail?, lect?, vvz?, note?, flexEcts?: [min,max], mandatory?: true,
+ *   examDetail?, lect?, vvz?, vvzSem? (e.g. "2027S", semester of the VVZ ID), note?,
+ *   flexEcts?: [min,max], mandatory?: true, passFail?: true,
  *   counts: [ { cat, major?, minor? }, ... ]
+ *   Zero ECTS is allowed for pass/fail units in a zero-credit category.
  *
  * `counts` is the key idea: a course may count in different categories depending on
  * which major or minor you picked. An entry with no `major`/`minor` applies always;

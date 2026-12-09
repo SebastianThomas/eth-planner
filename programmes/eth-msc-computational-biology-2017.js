@@ -1,8 +1,6 @@
 /* ETH Zürich — MSc Computational Biology and Bioinformatics, Studienreglement 2017
- * (RSETHZ 324.1.0600.20, vom 18. Oktober 2016, in Kraft ab 01.11.2016; gilt für
- * Eintritte ab HS 2017). No newer Studienreglement was found — this is the current
- * binding regulation. Numbers read article-by-article from the German legal text
- * (Art. 16, 20-22, 33-35, 37).
+ * (RSETHZ 324.1.0600.20, consolidated 9 August 2021). Credit requirements follow
+ * the current Art. 34, including the amendments effective from HS2021.
  *
  * JOINT DEGREE: Department of Biosystems Science and Engineering D-BSSE (ETH Zürich,
  * Basel campus, Leading House) together with the Mathematisch-naturwissenschaftliche
@@ -11,37 +9,10 @@
  * UNIBAS in Computational Biology and Bioinformatics" (Art. 4).
  *
  * This is a MENTOR-DRIVEN programme (cbb.ethz.ch/studies/mentor-system.html): students
- * agree an individual, binding study plan with a personal mentor. The Vertiefungsfächer
- * (advanced courses) and Science in Perspective categories draw on explicitly OPEN,
- * mentor-approved lists spanning the ETH, UZH and UniBasel catalogues — comparable to
- * the "Free Electives"/GESS pools in other programme files, these are NOT enumerated
- * here (see HANDOFF.md convention). Only the four Kernfächer (core course) subject
- * areas have a bounded-enough, department-published autumn schedule to draw real
- * courses from.
- *
- * Catalogue: 9 Kernfächer-area courses, individually VVZ-verified (VVZ, Autumn
- * Semester 2026 / 2026W), drawn from the official HS2026 CBB planning-aid schedules
- * (Zurich-based schedule + D-BSSE Basel schedule, both published on cbb.ethz.ch). The
- * Zurich schedule colour-codes courses by CBB subject area (Biophysics/Bioinformatics/
- * Biosystems/Data Science); the Basel (D-BSSE) schedule does not, so three courses'
- * area tags are INFERRED from course topic/lecturer, not confirmed against an official
- * per-area list — flagged individually below. No Spring/2026S CBB planning-aid schedule
- * was found, so the Kernfächer catalogue is HS-only; Anwendungen (lab rotations) has no
- * catalogue (it is individually arranged, not course-based).
- *
- * Vertiefungsfächer - Theory / Vertiefungsfächer - Biology: cbb.ethz.ch/studies/courses.html
- * confirms these ARE genuinely open, mentor-approved lists ("other courses may be taken as
- * advanced courses upon approval of the mentor") spanning the ETH, UZH and UniBasel
- * catalogues — there is no official bounded CBB list to enumerate exhaustively, unlike the
- * Kernfächer. Per the same convention used for MSc CS's "Free Electives" (~90 example
- * courses listed despite being open-ended), this file lists a representative, individually
- * VVZ- or source-checked SAMPLE of real courses per subcategory rather than leaving the
- * category empty — NOT an exhaustive or department-endorsed shortlist. Theory sample =
- * quantitative/computational method courses (ML, statistics, optimisation, algorithms),
- * reused from the verified MSc Data Science / MSc CS catalogues plus a few D-BSSE
- * modelling/AI courses found on the HS2026 D-BSSE Basel schedule. Biology sample = D-BSSE
- * biotech/bioengineering courses from that same Basel schedule plus two D-BIOL master
- * courses (VVZ-verified individually, 2026W).
+ * agree an individual, binding study plan with a personal mentor. The HS2026 and FS2027
+ * ETH listings identify the closed core course lists and the published advanced courses,
+ * seminar, lab rotations and thesis. Mentors can also approve other advanced courses
+ * from ETH, UZH and UniBasel.
  *
  * Science in Perspective: CBB has no programme-specific GESS shortlist (it draws on the
  * university-wide Wissenschaft im Kontext pool, per cbb.ethz.ch). This file reuses the
@@ -59,10 +30,11 @@ registerProgramme({
   regulations: "Studienreglement 2017 (RSETHZ 324.1.0600.20)",
   degreeTitle: "Master of Science ETH UZH UNIBAS in Computational Biology and Bioinformatics",
   sources: [
-    "Studienreglement 2017 für den Joint Degree Master-Studiengang Computational Biology and Bioinformatics, RSETHZ 324.1.0600.20, vom 18.10.2016 (credit table Art. 34)",
+    "Studienreglement 2017, RSETHZ 324.1.0600.20, consolidated 9 August 2021 (Art. 33–34)",
     "cbb.ethz.ch — The Programme / Studies / Courses / Mentor System / Mobility / Degree Request pages",
     "CBB HS2026 planning-aid schedules: Zurich-based schedule and D-BSSE Basel schedule (cbb.ethz.ch/studies/courses.html)",
-    "ETH course catalogue (VVZ), Autumn Semester 2026 (2026W)",
+    "ETH course catalogue (VVZ), Autumn Semester 2026 and Spring Semester 2027",
+    "cbb.ethz.ch/studies/lab-rotations.html and cbb.ethz.ch/studies/industry-internship.html",
     "cbb.ethz.ch/studies/courses.html — confirms Vertiefungsfächer are an open, mentor-approved list",
     "programmes/eth-msc-data-science-2023.js and programmes/eth-msc-computer-science-2020.js — reused, already-verified course entries (Theory sample and GESS Type B list)",
   ],
@@ -77,17 +49,23 @@ registerProgramme({
   majors: [],   // No specialisation/Vertiefung mechanism - the mentor-agreed study plan IS the specialisation.
   minors: [],
 
+  courseAliases: {
+    "CBB-MASTER-THESIS": "262-0800-00L",
+    // The previous entry used the same VVZ offering ID with the wrong course code.
+    "529-0004-00L": "529-0004-01L",
+  },
+
   categories: [
     { key: "Kernfächer - Biophysics",     req: 1,  max: null, note: "At least 1 ECTS (i.e. one course) from this CBB core-course area." },
     { key: "Kernfächer - Bioinformatics", req: 1,  max: null, note: "At least 1 ECTS (i.e. one course) from this CBB core-course area." },
     { key: "Kernfächer - Biosystems",     req: 1,  max: null, note: "At least 1 ECTS (i.e. one course) from this CBB core-course area." },
     { key: "Kernfächer - Data Science",   req: 1,  max: null, note: "At least 1 ECTS (i.e. one course) from this CBB core-course area." },
     { key: "Seminar",                     req: 2,  max: 2,    note: "The CBB Seminar (636-0704-00L) is compulsory; exclusion after two failed attempts." },
-    { key: "Vertiefungsfächer - Theory",  req: 18, max: null, note: "Open, mentor-approved list from Informatics/Biology/Mathematics. Catalogue below is a representative sample, not exhaustive — the mentor may approve other ETH/UZH/UniBasel courses." },
-    { key: "Vertiefungsfächer - Biology", req: 12, max: null, note: "Open, mentor-approved list. Catalogue below is a representative sample, not exhaustive — the mentor may approve other ETH/UZH/UniBasel courses." },
-    { key: "Anwendungen",                 req: 18, max: null, note: ">=2 lab rotations / research projects in DIFFERENT research groups, each >=6 ECTS. May be done in academia or industry." },
+    { key: "Vertiefungsfächer - Theory",  req: 16, max: null, note: "Mentors may approve further ETH, UZH or UniBasel courses." },
+    { key: "Vertiefungsfächer - Biology", req: 10, max: null, note: "Mentors may approve further ETH, UZH or UniBasel courses." },
+    { key: "Anwendungen",                 req: 18, max: null, note: "One long project or two short projects, including approved industry internships. At least one project must be in a group different from the Master's thesis, and multiple projects cannot all be in the same group." },
     { key: "Science in Perspective",      req: 2,  max: null, note: "Any ETH GESS Science-in-Perspective unit; UniBasel language courses also accepted (BSSE students only). Catalogue below reuses the D-INFK GESS Type B shortlist as a convenience default, not a CBB-specific list." },
-    { key: "Master's Thesis",             req: 30, max: 30,   note: "28 weeks full-time (26 + 2 weeks compensation). Needs Kernfächer+Seminar and Anwendungen complete first." },
+    { key: "Master's Thesis",             req: 30, max: 30,   note: "24 weeks full-time (22 + 2 weeks compensation). Needs Kernfächer+Seminar and Anwendungen complete first." },
     { key: "(not counted)",               req: 0,  max: null, note: "Parked - contributes to nothing." },
   ],
 
@@ -97,10 +75,12 @@ registerProgramme({
         "Kernfächer - Biosystems", "Kernfächer - Data Science",
       ], req: 38,
       note: "The four core-course areas together must reach 38 ECTS (plus the 2-ECTS Seminar = 40, Art. 34(1)(a))." },
+    { key: "Vertiefungsfächer total", members: ["Vertiefungsfächer - Theory", "Vertiefungsfächer - Biology"], req: 30,
+      note: "At least 16 ECTS in Theory and 10 in Biology. The remaining 4 ECTS may come from either area." },
   ],
 
   // Category minima (with the Kernfächer group's excess) sum EXACTLY to 120 - no remainder.
-  // 4 (area minima) + 34 (group excess to 38) + 2 (Seminar) + 18 + 12 (Vertiefungsfächer)
+  // 4 (area minima) + 34 (group excess to 38) + 2 (Seminar) + 30 (Vertiefungsfächer)
   // + 18 (Anwendungen) + 2 (SiP) + 30 (Thesis) = 120.
 
   rules: {
@@ -126,10 +106,6 @@ registerProgramme({
 
   catalogue: [
     // ------------------------------------------------------------ Kernfächer (VVZ-verified, HS2026/2026W)
-    { id: "529-0004-00L", title: "Classical Simulation of (Bio) Molecular Systems", ects: 6, sem: "HS", exam: "oral",
-      examDetail: "Session exam, oral; offered every session, repeatable without re-enrolling",
-      lect: "P. H. Hünenberger, S. Riniker", vvz: 204302,
-      counts: [{ cat: "Kernfächer - Biophysics" }] },
     { id: "636-0007-00L", title: "Computational Systems Biology", ects: 6, sem: "HS", exam: "written",
       examDetail: "Session exam, written 120'",
       lect: "J. Stelling", vvz: 203757,
@@ -141,23 +117,22 @@ registerProgramme({
       counts: [{ cat: "Kernfächer - Bioinformatics" }] },
     { id: "636-0101-00L", title: "Systems Genomics", ects: 4, sem: "HS", exam: "written",
       examDetail: "End-of-semester exam, written 90'; repetition in the first two weeks of the following semester",
-      lect: "B. Treutlein, C. Beisel, Z. He", vvz: 203710,
-      note: "Area tag (Bioinformatics) inferred from topic — the D-BSSE Basel schedule does not colour-code by CBB subject area the way the Zurich schedule does.",
-      counts: [{ cat: "Kernfächer - Bioinformatics" }] },
+      lect: "B. Treutlein, C. Beisel, Z. He",
+      vvz: 203710,
+      counts: [{ cat: "Kernfächer - Bioinformatics" }, { cat: "Kernfächer - Data Science" }] },
     { id: "636-0009-00L", title: "Evolutionary Dynamics", ects: 6, sem: "HS", exam: "written",
       examDetail: "Session exam, written 90'; only offered in the session after the course, re-enrolling required to repeat",
       lect: "N. Beerenwinkel", vvz: 203363,
-      note: "Area tag (Bioinformatics) inferred from topic — not confirmed against an official per-area list.",
       counts: [{ cat: "Kernfächer - Bioinformatics" }] },
     { id: "636-0117-00L", title: "Mathematical Modelling for Bioengineering and Systems Biology", ects: 4, sem: "HS", exam: "written",
       examDetail: "Session exam, written 120'; only offered in the session after the course",
       lect: "D. Iber", vvz: 203156,
-      note: "Taught online. Area tag (Biosystems) inferred from title/lecturer — not confirmed against an official per-area list.",
+      note: "Taught online.",
       counts: [{ cat: "Kernfächer - Biosystems" }] },
     { id: "636-0706-00L", title: "Spatio-Temporal Modelling in Biology", ects: 4, sem: "HS", exam: "written",
       examDetail: "Session exam, written 120'; only offered in the session after the course",
       lect: "D. Iber", vvz: 203218,
-      note: "Taught online. Area tag (Biosystems) inferred from title/lecturer — not confirmed against an official per-area list.",
+      note: "Taught online.",
       counts: [{ cat: "Kernfächer - Biosystems" }] },
     { id: "227-0447-00L", title: "Image Analysis and Computer Vision", ects: 6, sem: "HS", exam: "written",
       examDetail: "Session exam, written 120'; at least 3 of 6 assignments required for admission to the exam",
@@ -174,17 +149,27 @@ registerProgramme({
     // file header. Most entries reuse assessment data already VVZ-verified in
     // eth-msc-data-science-2023.js / eth-msc-computer-science-2020.js; unverified ones are
     // honestly marked exam: "?".
-    { id: "263-5210-00L", title: "Probabilistic Artificial Intelligence", ects: 8, sem: "HS", exam: "?",
+    { id: "263-5210-00L", title: "Probabilistic Artificial Intelligence", ects: 8, sem: "HS", exam: "written",
       note: "Reused from programmes/eth-msc-data-science-2023.js.",
+      examDetail: "Session exam, written 120 minutes",
+      vvz: 204292,
+      periodicity: "yearly",
       counts: [{ cat: "Vertiefungsfächer - Theory" }] },
     { id: "401-4944-20L", title: "Mathematics of Data Science", ects: 8, sem: "HS", exam: "written",
       note: "Assessment reused from programmes/eth-msc-data-science-2023.js (there VVZ-verified).",
       counts: [{ cat: "Vertiefungsfächer - Theory" }] },
-    { id: "401-3632-00L", title: "Computational Statistics", ects: 8, sem: "FS", exam: "?",
+    { id: "401-3632-00L", title: "Computational Statistics", ects: 8, sem: "FS", exam: "written",
       note: "Reused from programmes/eth-msc-data-science-2023.js.",
+      examDetail: "Session exam, written 180 minutes",
+      vvz: 208779,
+      vvzSem: "2027S",
+      periodicity: "yearly",
       counts: [{ cat: "Vertiefungsfächer - Theory" }] },
-    { id: "263-3010-00L", title: "Big Data", ects: 10, sem: "HS", exam: "?",
+    { id: "263-3010-00L", title: "Big Data", ects: 10, sem: "HS", exam: "written",
       note: "Reused from programmes/eth-msc-data-science-2023.js.",
+      examDetail: "Session exam, written 180 minutes",
+      vvz: 203431,
+      periodicity: "yearly",
       counts: [{ cat: "Vertiefungsfächer - Theory" }] },
     { id: "263-4500-00L", title: "Advanced Algorithms", ects: 9, sem: "HS", exam: "oral",
       note: "Assessment reused from the verified MSc CS entry (via eth-msc-data-science-2023.js).",
@@ -195,20 +180,35 @@ registerProgramme({
     { id: "263-4508-00L", title: "Algorithmic Foundations of Data Science", ects: 10, sem: "FS", exam: "written",
       note: "Assessment reused from programmes/eth-msc-data-science-2023.js (there VVZ-verified).",
       counts: [{ cat: "Vertiefungsfächer - Theory" }] },
-    { id: "263-3210-00L", title: "Deep Learning", ects: 8, sem: "HS", exam: "?",
+    { id: "263-3210-00L", title: "Deep Learning", ects: 8, sem: "HS", exam: "written",
       note: "Reused from programmes/eth-msc-data-science-2023.js.",
+      examDetail: "Session exam, written 120 minutes",
+      vvz: 203295,
+      periodicity: "yearly",
       counts: [{ cat: "Vertiefungsfächer - Theory" }] },
-    { id: "263-5351-00L", title: "Machine Learning for Genomics", ects: 6, sem: "HS", exam: "?",
+    { id: "263-5351-00L", title: "Machine Learning for Genomics", ects: 6, sem: "HS", exam: "written",
       note: "Reused from programmes/eth-msc-data-science-2023.js. Directly CBB-relevant (ML applied to genomics).",
+      examDetail: "End-of-semester exam, written 180 minutes",
+      vvz: 204520,
+      periodicity: "yearly",
       counts: [{ cat: "Vertiefungsfächer - Theory" }] },
-    { id: "401-3601-00L", title: "Probability Theory", ects: 9, sem: "HS", exam: "?",
+    { id: "401-3601-00L", title: "Probability Theory", ects: 9, sem: "HS", exam: "written",
       note: "Reused from programmes/eth-msc-data-science-2023.js.",
+      examDetail: "Session exam, written 120 minutes",
+      vvz: 204087,
+      periodicity: "yearly",
       counts: [{ cat: "Vertiefungsfächer - Theory" }] },
-    { id: "401-3621-00L", title: "Fundamentals of Mathematical Statistics", ects: 9, sem: "HS", exam: "?",
+    { id: "401-3621-00L", title: "Fundamentals of Mathematical Statistics", ects: 9, sem: "HS", exam: "written",
       note: "Reused from programmes/eth-msc-data-science-2023.js.",
+      examDetail: "Session exam, written 180 minutes",
+      vvz: 203424,
+      periodicity: "yearly",
       counts: [{ cat: "Vertiefungsfächer - Theory" }] },
-    { id: "401-4632-15L", title: "Causality", ects: 5, sem: "HS", exam: "?",
+    { id: "401-4632-15L", title: "Causality", ects: 5, sem: "HS", exam: "written",
       note: "Reused from programmes/eth-msc-data-science-2023.js.",
+      examDetail: "Session exam, written 120 minutes",
+      vvz: 202819,
+      periodicity: "yearly",
       counts: [{ cat: "Vertiefungsfächer - Theory" }] },
     { id: "401-4656-21L", title: "AI in the Sciences and Engineering", ects: 8, sem: "HS", exam: "?",
       note: "Reused from programmes/eth-msc-data-science-2023.js.",
@@ -217,50 +217,79 @@ registerProgramme({
       examDetail: "Graded semester performance",
       note: "Reused from programmes/eth-msc-data-science-2023.js. Directly CBB-relevant.",
       counts: [{ cat: "Vertiefungsfächer - Theory" }] },
-    { id: "262-0201-00L", title: "Multimodal Medical AI", ects: 4, sem: "HS", exam: "?",
+    { id: "262-0201-00L", title: "Multimodal Medical AI", ects: 4, sem: "HS", exam: "written",
       lect: "M. Moor",
       note: "From the HS2026 D-BSSE Basel schedule (cbb.ethz.ch/studies/courses.html); not individually VVZ-verified.",
-      counts: [{ cat: "Vertiefungsfächer - Theory" }] },
-    { id: "636-0118-00L", title: "Introduction to Dynamical Systems with Applications to Biology", ects: 4, sem: "HS", exam: "?",
+      examDetail: "End-of-semester exam, written 120 minutes",
+      vvz: 202805,
+      periodicity: "yearly",
+      counts: [{ cat: "Vertiefungsfächer - Theory" }, { cat: "Kernfächer - Data Science" }] },
+    { id: "636-0118-00L", title: "Introduction to Dynamical Systems with Applications to Biology", ects: 4, sem: "HS", exam: "written",
       lect: "M. Khammash",
       note: "From the HS2026 D-BSSE Basel schedule (cbb.ethz.ch/studies/courses.html); not individually VVZ-verified.",
+      examDetail: "Session exam, written 120 minutes",
+      vvz: 202877,
+      vvzSem: "2026W",
       counts: [{ cat: "Vertiefungsfächer - Theory" }] },
-    { id: "636-0119-00L", title: "Introduction to Statistics and R", ects: 6, sem: "HS", exam: "?",
+    { id: "636-0119-00L", title: "Introduction to Statistics and R", ects: 6, sem: "HS", exam: "oral",
       lect: "J. Kuipers",
       note: "From the HS2026 D-BSSE Basel schedule (cbb.ethz.ch/studies/courses.html); not individually VVZ-verified.",
+      examDetail: "Session exam, oral 20 minutes",
+      vvz: 203637,
+      vvzSem: "2026W",
       counts: [{ cat: "Vertiefungsfächer - Theory" }] },
 
     // ------------------------------------------------------------ Vertiefungsfächer - Biology
     // D-BSSE (Basel) biotech/bioengineering courses from the HS2026 D-BSSE Basel schedule,
     // plus two D-BIOL master courses individually VVZ-verified (2026W). Representative
     // sample, NOT exhaustive - see file header.
-    { id: "636-0125-00L", title: "Protein Design", ects: 4, sem: "HS", exam: "?",
+    { id: "636-0125-00L", title: "Protein Design", ects: 4, sem: "HS", exam: "written",
       lect: "S. Wicky",
       note: "From the HS2026 D-BSSE Basel schedule; not individually VVZ-verified.",
-      counts: [{ cat: "Vertiefungsfächer - Biology" }] },
-    { id: "636-0104-00L", title: "Biophysical Methods", ects: 4, sem: "HS", exam: "?",
+      examDetail: "Session exam, written 120 minutes",
+      vvz: 202557,
+      periodicity: "yearly",
+      counts: [{ cat: "Vertiefungsfächer - Biology" }, { cat: "Kernfächer - Biophysics" }] },
+    { id: "636-0104-00L", title: "Biophysical Methods", ects: 4, sem: "HS", exam: "oral",
       lect: "D. J. Müller",
       note: "From the HS2026 D-BSSE Basel schedule; not individually VVZ-verified.",
-      counts: [{ cat: "Vertiefungsfächer - Biology" }] },
-    { id: "636-0108-00L", title: "Biological Engineering and Biotechnology", ects: 4, sem: "HS", exam: "?",
+      examDetail: "Session exam, oral 20 minutes",
+      vvz: 204614,
+      periodicity: "yearly",
+      counts: [{ cat: "Vertiefungsfächer - Biology" }, { cat: "Kernfächer - Biophysics" }] },
+    { id: "636-0108-00L", title: "Biological Engineering and Biotechnology", ects: 4, sem: "HS", exam: "written",
       lect: "M. Fussenegger",
       note: "From the HS2026 D-BSSE Basel schedule; not individually VVZ-verified.",
+      examDetail: "Session exam, written 90 minutes",
+      vvz: 202776,
+      periodicity: "yearly",
       counts: [{ cat: "Vertiefungsfächer - Biology" }] },
-    { id: "636-0103-00L", title: "Microtechnology", ects: 4, sem: "HS", exam: "?",
+    { id: "636-0103-00L", title: "Microtechnology", ects: 4, sem: "HS", exam: "oral",
       lect: "A. Hierlemann",
       note: "From the HS2026 D-BSSE Basel schedule; not individually VVZ-verified.",
+      examDetail: "Session exam, oral 20 minutes",
+      vvz: 202896,
+      vvzSem: "2026W",
       counts: [{ cat: "Vertiefungsfächer - Biology" }] },
-    { id: "636-0107-00L", title: "Biotechnology of Enzymes", ects: 4, sem: "HS", exam: "?",
+    { id: "636-0107-00L", title: "Biotechnology of Enzymes", ects: 4, sem: "HS", exam: "oral",
       lect: "S. Panke",
       note: "From the HS2026 D-BSSE Basel schedule; not individually VVZ-verified.",
+      examDetail: "Session exam, oral 20 minutes",
+      vvz: 204753,
+      vvzSem: "2026W",
       counts: [{ cat: "Vertiefungsfächer - Biology" }] },
-    { id: "636-0126-00L", title: "Multicellular Systems", ects: 4, sem: "HS", exam: "?",
+    { id: "636-0126-00L", title: "Multicellular Systems", ects: 4, sem: "HS", exam: "written",
       lect: "P. Liberali",
       note: "From the HS2026 D-BSSE Basel schedule; not individually VVZ-verified.",
+      examDetail: "End-of-semester exam, written 90 minutes",
+      vvz: 202818,
+      vvzSem: "2026W",
       counts: [{ cat: "Vertiefungsfächer - Biology" }] },
-    { id: "551-0309-00L", title: "Concepts in Modern Genetics", ects: 6, sem: "HS", exam: "?",
+    { id: "551-0309-00L", title: "Concepts in Modern Genetics", ects: 6, sem: "HS", exam: "written",
       lect: "Y. Barral, R. Bachmann-Gagescu, E. A. Brunner, O. Voinnet", vvz: 204120,
       note: "D-BIOL master course, individually VVZ-verified (2026W). Exam mode not checked.",
+      examDetail: "End-of-semester exam, written 150 minutes",
+      periodicity: "yearly",
       counts: [{ cat: "Vertiefungsfächer - Biology" }] },
     { id: "551-0317-00L", title: "Immunology I", ects: 3, sem: "HS", exam: "?",
       lect: "M. Kopf, I. Quast", vvz: 203404,
@@ -271,31 +300,31 @@ registerProgramme({
     // Bulk-reused from the D-INFK-recommended GESS Type B list, already VVZ-verified in
     // programmes/eth-msc-computer-science-2020.js — CBB itself publishes no GESS shortlist
     // (see file header). exam "?" = not yet independently VVZ-verified.
-    {"id":"363-0311-00L","title":"AI Implementation & Risk: The Human Factor","ects":3,"sem":"HS","exam":"?","vvz":203795,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
+    {"id":"363-0311-00L","title":"AI Implementation & Risk: The Human Factor","ects":3,"sem":"HS","exam":"oral","vvz":203795,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}],"examDetail":"Team report and presentation (60%) and an individual paper (40%).","vvzSem":"2026W"},
     {"id":"851-0101-86L","title":"Complex Social Systems: Modeling Agents, Learning, and Games","ects":3,"sem":"HS","exam":"?","vvz":204250,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
-    {"id":"851-0125-65L","title":"A Sampler of Histories and Philosophies of Mathematics","ects":3,"sem":"FS","exam":"?","vvz":200427,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
+    {"id":"851-0125-65L","title":"A Sampler of Histories and Philosophies of Mathematics","ects":3,"sem":"FS","exam":"none","vvz":200427,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}],"examDetail":"Weekly coursework tasks and possible credit for class discussion.","vvzSem":"2026S"},
     {"id":"851-0252-13L","title":"Network Modeling","ects":3,"sem":"FS","exam":"?","vvz":200272,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
     {"id":"851-0271-00L","title":"Neuroaesthetics - Exploring the Science of Aesthetic Experience","ects":2,"sem":"HS","exam":"?","vvz":206298,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
     {"id":"851-0272-00L","title":"The Cutting Edge of Social Brain Imaging","ects":2,"sem":"HS","exam":"?","vvz":206278,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
     {"id":"851-0390-00L","title":"Human-Centered IT Security and Privacy","ects":3,"sem":"FS","exam":"?","vvz":200275,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
-    {"id":"851-0391-00L","title":"Human-Centered Security & Privacy Lab","ects":3,"sem":"HS","exam":"?","vvz":204453,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
+    {"id":"851-0391-00L","title":"Human-Centered Security & Privacy Lab","ects":3,"sem":"HS","exam":"oral","vvz":204453,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}],"examDetail":"Graded milestone presentations and final project report.","vvzSem":"2026W"},
     {"id":"851-0453-00L","title":"Artificial Intelligence and Human Values","ects":3,"sem":"HS","exam":"?","vvz":204308,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
-    {"id":"851-0467-00L","title":"From Traffic Modeling to Smart Cities and Digital Democracies","ects":3,"sem":"HS","exam":"?","vvz":202706,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
+    {"id":"851-0467-00L","title":"From Traffic Modeling to Smart Cities and Digital Democracies","ects":3,"sem":"HS","exam":"oral","vvz":202706,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}],"examDetail":"Seminar participation and a presentation of about 20 minutes.","vvzSem":"2026W"},
     {"id":"851-0557-00L","title":"Soccer Analytics","ects":3,"sem":"FS","exam":"?","vvz":199148,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
     {"id":"851-0562-00L","title":"Correspondence, Meeting Minutes, and Access Apps. Contemporary History of Knowledge and Media","ects":3,"sem":"HS","exam":"?","vvz":205704,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
     {"id":"851-0585-38L","title":"Data Science in Techno-Socio-Economic Systems","ects":3,"sem":"FS","exam":"?","vvz":199597,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
     {"id":"851-0691-00L","title":"Human-Centered AI for Social Good: Peace, Health, Climate","ects":3,"sem":"FS","exam":"?","vvz":199891,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
-    {"id":"851-0727-01L","title":"Telecommunications Law","ects":2,"sem":"FS","exam":"?","vvz":198191,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
-    {"id":"851-0727-02L","title":"E-Business-Law","ects":2,"sem":"HS","exam":"?","vvz":203846,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
-    {"id":"851-0732-03L","title":"Intellectual Property: An Introduction","ects":2,"sem":"FS","exam":"?","vvz":198046,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
+    {"id":"851-0727-01L","title":"Telecommunications Law","ects":2,"sem":"FS","exam":"written","vvz":198191,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}],"examDetail":"End-of-semester exam, written 60 minutes","periodicity":"yearly"},
+    {"id":"851-0727-02L","title":"E-Business-Law","ects":2,"sem":"HS","exam":"written","vvz":203846,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}],"examDetail":"End-of-semester exam, written 90 minutes","periodicity":"yearly"},
+    {"id":"851-0732-03L","title":"Intellectual Property: An Introduction","ects":2,"sem":"FS","exam":"written","vvz":198046,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}],"examDetail":"End-of-semester exam, written 60 minutes","periodicity":"yearly"},
     {"id":"851-0732-06L","title":"Law & Tech","ects":3,"sem":"HS","exam":"?","vvz":202633,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
     {"id":"851-0735-14L","title":"Seminar Business Law: AI Projects","ects":2,"sem":"FS","exam":"?","vvz":198471,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
-    {"id":"851-0738-00L","title":"Intellectual Property: Introduction","ects":2,"sem":"FS","exam":"?","vvz":199917,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
+    {"id":"851-0738-00L","title":"Intellectual Property: Introduction","ects":2,"sem":"FS","exam":"written","vvz":199917,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}],"examDetail":"45-minute written multiple-choice test in the final class.","vvzSem":"2026S"},
     {"id":"851-0739-01L","title":"Language Models for Law and Social Science","ects":3,"sem":"FS","exam":"?","vvz":198000,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
-    {"id":"851-0740-00L","title":"AI, Law, and Policy","ects":3,"sem":"FS","exam":"?","vvz":198363,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
-    {"id":"851-0742-00L","title":"Contract Design I","ects":3,"sem":"HS","exam":"?","vvz":204055,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
+    {"id":"851-0740-00L","title":"AI, Law, and Policy","ects":3,"sem":"FS","exam":"oral","vvz":198363,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}],"examDetail":"Reading presentation and discussion, short written comments, attendance and participation.","vvzSem":"2026S"},
+    {"id":"851-0742-00L","title":"Contract Design I","ects":3,"sem":"HS","exam":"none","vvz":204055,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}],"examDetail":"Computer-based quizzes and take-home questions.","vvzSem":"2026W"},
     {"id":"851-0745-00L","title":"Ethics Workshop: The Impact of Digital Life on Society","ects":2,"sem":"HS","exam":"?","vvz":203657,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
-    {"id":"860-0024-00L","title":"Digital Society: Ethical, Societal and Economic Challenges","ects":3,"sem":"FS","exam":"?","vvz":198289,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
+    {"id":"860-0024-00L","title":"Digital Society: Ethical, Societal and Economic Challenges","ects":3,"sem":"FS","exam":"oral","vvz":198289,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}],"examDetail":"Presentation and discussion of the ethical implications of a selected technology.","vvzSem":"2026S"},
     {"id":"871-0270-00L","title":"Mind Meets Machine: Cognitive and Social Perspectives on Social Robotics","ects":2,"sem":"FS","exam":"?","vvz":199671,"note":"Reused from programmes/eth-msc-computer-science-2020.js (D-INFK GESS Type B).","counts":[{"cat":"Science in Perspective"}]},
 
     // ------------------------------------------------------------ Mandatory fixed items
@@ -305,16 +334,105 @@ registerProgramme({
       note: "Compulsory. Exclusion from the programme after two failed attempts (Art. 22(1)).",
       mandatory: true,
       counts: [{ cat: "Seminar" }] },
-    { id: "ANWENDUNGEN", title: "Anwendungen — lab rotations / research projects", ects: 18, sem: "NA", exam: "none",
+    { id: "ANWENDUNGEN", title: "Anwendungen — individually approved research projects", ects: 18, sem: "NA", exam: "none",
       flexEcts: [12, 18],
-      note: "Not a catalogue course: at least 2 lab rotations or research projects, in DIFFERENT research groups, " +
-        "each with a minimum of 6 ECTS, arranged individually (academia or industry) and approved by the mentor. " +
-        "Gates the Master's Thesis together with Kernfächer+Seminar.",
+      passFail: true,
+      note: "Aggregate entry for existing plans or individually approved projects. Use the individual VVZ lab rotation or internship units for standard registrations.",
       counts: [{ cat: "Anwendungen" }] },
-    { id: "CBB-MASTER-THESIS", title: "Master's Thesis", ects: 30, sem: "NA", exam: "none",
-      note: "28 weeks full-time. Needs Kernfächer+Seminar (40) and Anwendungen (18) complete first (Art. 33(1)(c)). " +
-        "May be carried out at ETH, UZH, UniBasel, in industry, or at a research institute, always under an " +
-        "ETH/UZH/UniBasel professor's supervision.",
+    { id: "262-0800-00L", title: "Master's Thesis", ects: 30, sem: "BOTH", exam: "?",
+      vvz: 207752,
+      vvzSem: "2027S",
+      lect: "Professors",
+      examDetail: "Graded semester performance",
+      periodicity: "every-semester",
+      note: "24 weeks full-time. First complete 40 ECTS of core courses and seminar and 18 ECTS of applications (Art. 33). May be completed at ETH, UZH, UniBasel, in industry, or at a research institute with an ETH/UZH/UniBasel professor supervising.",
       counts: [{ cat: "Master's Thesis" }] },
+
+    // Additional course units from the ETH VVZ programme lists, HS2026 / FS2027.
+    {"id":"101-0178-01L","title":"Uncertainty Quantification and Surrogate Modeling","ects":4,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":209133,"vvzSem":"2027S","lect":"N. Lüthen , B. Sudret","examDetail":"End-of-semester exam, written 120 minutes","periodicity":"yearly"},
+    {"id":"151-0566-00L","title":"Recursive Estimation","ects":4,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":207939,"vvzSem":"2027S","lect":"R. D'Andrea","examDetail":"Session exam, written 150 minutes","periodicity":"yearly"},
+    {"id":"151-0575-01L","title":"Signals and Systems","ects":4,"sem":"HS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":203054,"vvzSem":"2026W","lect":"A. Carron","examDetail":"Session exam, written 150 minutes","periodicity":"yearly"},
+    {"id":"151-0980-00L","title":"Biofluiddynamics","ects":4,"sem":"FS","exam":"written","counts":[{"cat":"Kernfächer - Biophysics"}],"vvz":207885,"vvzSem":"2027S","lect":"D. Obrist , P. Jenny","examDetail":"Session exam, written 120 minutes","periodicity":"yearly"},
+    {"id":"227-0216-00L","title":"Computational Control","ects":6,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":208671,"vvzSem":"2027S","lect":"S. Bolognani","examDetail":"Session exam, written 120 minutes","periodicity":"yearly"},
+    {"id":"227-0225-00L","title":"Linear System Theory","ects":6,"sem":"HS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":204169,"vvzSem":"2026W","lect":"J. Lygeros","examDetail":"Session exam, written 120 minutes","periodicity":"yearly"},
+    {"id":"227-0558-00L","title":"Principles of Distributed Computing","ects":7,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":208316,"vvzSem":"2027S","lect":"R. Wattenhofer , M. Fischer","examDetail":"Session exam, written 120 minutes","periodicity":"yearly"},
+    {"id":"227-1034-00L","title":"Computational Vision (University of Zurich)","ects":6,"sem":"NA","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":208706,"vvzSem":"2027S","lect":"D. Kiper","note":"Listed in the VVZ as not taking place in FS27. Register with the University of Zurich. See the VVZ for the UZH module and deadlines."},
+    {"id":"252-0063-00L","title":"Data Modelling and Databases","ects":7,"sem":"FS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":209141,"vvzSem":"2027S","lect":"G. Alonso , Y. Chronis","examDetail":"Session exam, written 120 minutes; assessment notes mention oral assessment","periodicity":"yearly"},
+    {"id":"252-0220-00L","title":"Introduction to Machine Learning","ects":8,"sem":"FS","exam":"written","counts":[{"cat":"Kernfächer - Data Science"}],"vvz":208537,"vvzSem":"2027S","lect":"A. Krause , C. Mendler-Dünner","examDetail":"Session exam, written 120 minutes","periodicity":"yearly"},
+    {"id":"252-0237-00L","title":"Concepts of Object-Oriented Programming","ects":8,"sem":"NA","exam":"?","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":203661,"vvzSem":"2026W","lect":"P. Müller","note":"Listed in the VVZ as not taking place in HS26."},
+    {"id":"252-0312-00L","title":"Mobile Health and Activity Monitoring","ects":6,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":208234,"vvzSem":"2027S","lect":"C. Holz","examDetail":"End-of-semester exam, written 90 minutes","periodicity":"yearly"},
+    {"id":"252-0834-00L","title":"Information Systems for Engineers","ects":4,"sem":"HS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":204309,"vvzSem":"2026W","lect":"G. Fourny","examDetail":"Session exam, written 180 minutes","periodicity":"yearly"},
+    {"id":"252-0875-00L","title":"Applied Introduction to Machine Learning","ects":6,"sem":"FS","exam":"written","counts":[{"cat":"Kernfächer - Data Science"}],"vvz":210658,"vvzSem":"2027S","lect":"M. Lüthi , A. Beuret , C. Cotrini Jimenez","examDetail":"Session exam, written 120 minutes","periodicity":"yearly"},
+    {"id":"252-3900-00L","title":"Big Data for Engineers","ects":6,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":209312,"vvzSem":"2027S","lect":"G. Fourny","examDetail":"Session exam, written 180 minutes","periodicity":"yearly"},
+    {"id":"261-5112-00L","title":"Algorithms and Data Structures for Population Scale Genomics","ects":3,"sem":"HS","exam":"oral","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":204247,"vvzSem":"2026W","lect":"A. Kahles","examDetail":"Session exam, oral 20 minutes","periodicity":"yearly"},
+    {"id":"261-5120-00L","title":"Machine Learning for Health Care","ects":5,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":208925,"vvzSem":"2027S","lect":"G. Rätsch , J. Vogt , O. Kviman","examDetail":"Session exam, written 180 minutes","periodicity":"yearly"},
+    {"id":"262-0200-00L","title":"Bayesian Phylodynamics","ects":4,"sem":"FS","exam":"none","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":208344,"vvzSem":"2027S","lect":"T. Vaughan , L. Du Plessis , T. Stadler","examDetail":"Written research project report.","periodicity":"yearly"},
+    {"id":"262-0202-00L","title":"Quantitative Genetics and Genomics","ects":4,"sem":"FS","exam":"written","counts":[{"cat":"Kernfächer - Bioinformatics"},{"cat":"Vertiefungsfächer - Theory"}],"vvz":207386,"vvzSem":"2027S","lect":"N. Cai","examDetail":"End-of-semester exam, written 120 minutes","periodicity":"yearly"},
+    {"id":"262-0203-00L","title":"Computer-Assisted Drug Design (CADD) Essentials","ects":1,"sem":"HS","exam":"oral","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":205761,"vvzSem":"2026W","lect":"G. Schneider , K. Atz","examDetail":"Pass/fail exercises and an oral report during the course.","passFail":true,"periodicity":"yearly"},
+    {"id":"262-0300-00L","title":"Lab Rotation Short 1","ects":9,"sem":"BOTH","exam":"none","counts":[{"cat":"Anwendungen"}],"vvz":207557,"vvzSem":"2027S","lect":"Professors","examDetail":"Ungraded semester performance. Pass/fail project or internship.","passFail":true,"periodicity":"every-semester"},
+    {"id":"262-0301-00L","title":"Lab Rotation Short 2","ects":9,"sem":"BOTH","exam":"none","counts":[{"cat":"Anwendungen"}],"vvz":207842,"vvzSem":"2027S","lect":"Professors","examDetail":"Ungraded semester performance. Pass/fail project or internship.","passFail":true,"periodicity":"every-semester"},
+    {"id":"262-0302-00L","title":"Industry Internship Short","ects":9,"sem":"BOTH","exam":"none","counts":[{"cat":"Anwendungen"}],"vvz":207800,"vvzSem":"2027S","lect":"Professors","examDetail":"Ungraded semester performance. Pass/fail project or internship.","passFail":true,"periodicity":"every-semester"},
+    {"id":"262-0303-00L","title":"Lab Rotation Long","ects":18,"sem":"BOTH","exam":"none","counts":[{"cat":"Anwendungen"}],"vvz":207844,"vvzSem":"2027S","lect":"Professors","examDetail":"Ungraded semester performance. Pass/fail project or internship.","passFail":true,"periodicity":"every-semester"},
+    {"id":"262-0304-00L","title":"Industry Internship Long","ects":18,"sem":"BOTH","exam":"none","counts":[{"cat":"Anwendungen"}],"vvz":207801,"vvzSem":"2027S","lect":"Professors","examDetail":"Ungraded semester performance. Pass/fail project or internship.","passFail":true,"periodicity":"every-semester"},
+    {"id":"262-5100-00L","title":"Protein Biophysics (University of Zurich)","ects":6,"sem":"FS","exam":"?","counts":[{"cat":"Kernfächer - Biophysics"}],"vvz":209039,"vvzSem":"2027S","lect":"University lecturers","examDetail":"Graded semester performance","periodicity":"yearly","note":"Register with the University of Zurich. See the VVZ for the UZH module and deadlines."},
+    {"id":"262-5110-00L","title":"Protein Crystallography and Electron Microscopy (University of Zurich)","ects":3,"sem":"FS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":209053,"vvzSem":"2027S","lect":"University lecturers","examDetail":"Graded semester performance","periodicity":"yearly","note":"Register with the University of Zurich. See the VVZ for the UZH module and deadlines."},
+    {"id":"262-5120-00L","title":"Principles of Evolution: Theory (University of Zurich)","ects":6,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":202717,"vvzSem":"2026W","lect":"University lecturers","examDetail":"Graded semester performance","periodicity":"yearly","note":"Register with the University of Zurich. See the VVZ for the UZH module and deadlines."},
+    {"id":"262-5130-00L","title":"Evolutionary Medicine: Morphological Changes and Pathologies (University of Zurich)","ects":6,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":204478,"vvzSem":"2026W","lect":"University lecturers","examDetail":"Graded semester performance","periodicity":"yearly","note":"Register with the University of Zurich. See the VVZ for the UZH module and deadlines."},
+    {"id":"262-5140-00L","title":"Evolution of the Human Brain, Cognition, and Language (University of Zurich)","ects":3,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":204303,"vvzSem":"2026W","lect":"University lecturers","examDetail":"Graded semester performance","periodicity":"yearly","note":"Register with the University of Zurich. See the VVZ for the UZH module and deadlines."},
+    {"id":"262-5150-00L","title":"Evolutionary and Ecological Functional Genomics (University of Zurich)","ects":6,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":206818,"vvzSem":"2026W","lect":"University lecturers","examDetail":"Graded semester performance","periodicity":"yearly","note":"Register with the University of Zurich. See the VVZ for the UZH module and deadlines."},
+    {"id":"262-6101-00L","title":"New Approaches to Tackle Antibiotic Resistance (University of Basel)","ects":1,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":204370,"vvzSem":"2026W","lect":"external organisers","examDetail":"Ungraded semester performance","passFail":true,"periodicity":"two-yearly"},
+    {"id":"262-6102-00L","title":"Functional Organization of the Cell Nucleus (University of Basel)","ects":2,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":204542,"vvzSem":"2026W","lect":"external organisers","examDetail":"Ungraded semester performance","passFail":true,"periodicity":"two-yearly"},
+    {"id":"262-6103-00L","title":"Cellular Signalling (University of Basel)","ects":2,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":204280,"vvzSem":"2026W","lect":"external organisers","examDetail":"Ungraded semester performance","passFail":true,"periodicity":"two-yearly"},
+    {"id":"262-6105-00L","title":"Frontiers in RNA Biology (University of Basel)","ects":2,"sem":"NA","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":204371,"vvzSem":"2026W","lect":"external organisers","note":"Listed in the VVZ as not taking place in HS26."},
+    {"id":"262-6106-00L","title":"Current Topics in Biophysics (University of Basel)","ects":6,"sem":"HS","exam":"?","counts":[{"cat":"Kernfächer - Biophysics"}],"vvz":204644,"vvzSem":"2026W","lect":"external organisers","examDetail":"Graded semester performance","periodicity":"yearly"},
+    {"id":"262-6107-00L","title":"Applied Mathematics and Informatics in Drug Discovery (University of Basel)","ects":2,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":204766,"vvzSem":"2026W","lect":"external organisers","examDetail":"Graded semester performance","periodicity":"yearly"},
+    {"id":"262-6110-00L","title":"Bioinformatics Algorithms (University of Basel)","ects":4,"sem":"HS","exam":"?","counts":[{"cat":"Kernfächer - Bioinformatics"}],"vvz":204701,"vvzSem":"2026W","lect":"external organisers","examDetail":"Graded semester performance","periodicity":"yearly"},
+    {"id":"262-6140-00L","title":"Random Processes: Theory and Applications from Physics to Finance (University of Basel)","ects":4,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":204337,"vvzSem":"2026W","lect":"external organisers","examDetail":"Graded semester performance","periodicity":"yearly"},
+    {"id":"262-6150-00L","title":"Programming for Life Sciences (University of Basel)","ects":4,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":204338,"vvzSem":"2026W","lect":"external organisers","examDetail":"Ungraded semester performance","passFail":true,"periodicity":"yearly"},
+    {"id":"262-6180-00L","title":"Molecular Control of Vertebrate Development and Organogenesis (University of Basel)","ects":2,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":204427,"vvzSem":"2026W","lect":"external organisers","examDetail":"Ungraded semester performance","passFail":true,"periodicity":"two-yearly"},
+    {"id":"262-6190-00L","title":"Machine Learning (University of Basel)","ects":8,"sem":"FS","exam":"?","counts":[{"cat":"Kernfächer - Data Science"}],"vvz":209356,"vvzSem":"2027S","lect":"external organisers","examDetail":"Graded semester performance","periodicity":"yearly"},
+    {"id":"262-6200-00L","title":"Stem Cell Biology (University of Basel)","ects":2,"sem":"NA","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":208809,"vvzSem":"2027S","lect":"external organisers","note":"Listed in the VVZ as not taking place in FS27."},
+    {"id":"262-6230-00L","title":"Signaling in the Nervous System (University of Basel)","ects":2,"sem":"NA","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":208810,"vvzSem":"2027S","lect":"external organisers","note":"Listed in the VVZ as not taking place in FS27."},
+    {"id":"262-6240-00L","title":"Distributed Information Systems (University of Basel)","ects":6,"sem":"FS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":208380,"vvzSem":"2027S","lect":"external organisers","examDetail":"Graded semester performance","periodicity":"yearly"},
+    {"id":"262-6270-00L","title":"From Data to Physical Models in Biology (University of Basel)","ects":4,"sem":"FS","exam":"?","counts":[{"cat":"Kernfächer - Data Science"}],"vvz":207447,"vvzSem":"2027S","lect":"not available","examDetail":"Graded semester performance","periodicity":"yearly"},
+    {"id":"262-6280-00L","title":"Making of a Drug (University of Basel)","ects":2,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":204943,"vvzSem":"2026W","lect":"external organisers","examDetail":"Ungraded semester performance","passFail":true,"periodicity":"yearly"},
+    {"id":"262-6290-00L","title":"Mathematical and Computational Biology in Drug Discovery (University of Basel)","ects":2,"sem":"FS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":208176,"vvzSem":"2027S","lect":"University lecturers","examDetail":"Ungraded semester performance","passFail":true,"periodicity":"yearly"},
+    {"id":"262-6300-00L","title":"Physical Principles of Living Systems (University of Basel)","ects":4,"sem":"FS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":208394,"vvzSem":"2027S","lect":"University lecturers","examDetail":"Graded semester performance","periodicity":"yearly"},
+    {"id":"263-5057-00L","title":"From Publications to Clinical Practice: Translating Medical Research in the Era of AI","ects":3,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":204691,"vvzSem":"2026W","lect":"O. Demler","examDetail":"Graded semester performance","periodicity":"yearly"},
+    {"id":"401-0647-00L","title":"Introduction to Mathematical Optimization","ects":5,"sem":"HS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":203874,"vvzSem":"2026W","lect":"D. Adjiashvili","examDetail":"Session exam, written 120 minutes","periodicity":"yearly"},
+    {"id":"401-0663-00L","title":"Numerical Methods","ects":7,"sem":"HS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":203059,"vvzSem":"2026W","lect":"V. C. Gradinaru","examDetail":"Session exam, written 180 minutes","periodicity":"yearly"},
+    {"id":"401-0674-00L","title":"Numerical Methods for Partial Differential Equations","ects":10,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":208408,"vvzSem":"2027S","lect":"R. Hiptmair","examDetail":"Session exam, written 225 minutes","periodicity":"yearly"},
+    {"id":"401-3052-05L","title":"Introduction to Graph Theory","ects":5,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":207860,"vvzSem":"2027S","lect":"B. Sudakov","examDetail":"Session exam, written 180 minutes","periodicity":"yearly"},
+    {"id":"401-3602-00L","title":"Applied Stochastic Processes","ects":7,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":209177,"vvzSem":"2027S","lect":"V. Tassion","examDetail":"Session exam, written 120 minutes","periodicity":"two-yearly"},
+    {"id":"401-3642-00L","title":"Brownian Motion and Stochastic Calculus","ects":9,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":208216,"vvzSem":"2027S","lect":"J. Teichmann","examDetail":"Session exam, written 180 minutes","periodicity":"yearly"},
+    {"id":"401-6282-00L","title":"Statistical Analysis of High-Throughput Genomic and Transcriptomic Data (University of Zurich)","ects":5,"sem":"HS","exam":"?","counts":[{"cat":"Kernfächer - Bioinformatics"}],"vvz":203548,"vvzSem":"2026W","lect":"University lecturers","examDetail":"Graded semester performance","periodicity":"yearly","note":"Register with the University of Zurich. See the VVZ for the UZH module and deadlines."},
+    {"id":"529-0004-01L","title":"Classical Simulation of (Bio)Molecular Systems","ects":6,"sem":"HS","exam":"oral","counts":[{"cat":"Kernfächer - Biophysics"}],"vvz":204302,"vvzSem":"2026W","lect":"P. H. Hünenberger , S. Riniker","examDetail":"Session exam, oral 30 minutes","periodicity":"yearly"},
+    {"id":"529-0733-02L","title":"Chemical Biology and Synthetic Biochemistry","ects":6,"sem":"HS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":204577,"vvzSem":"2026W","lect":"K. Lang , M. Fottner","examDetail":"Session exam, written 100 minutes","periodicity":"yearly"},
+    {"id":"551-0307-00L","title":"Molecular and Structural Biology I: Molecular Mechanisms of Gene Expression and Protein Biogenesis","ects":3,"sem":"HS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":204217,"vvzSem":"2026W","lect":"N. Ban , S. Jonas , M. Pilhofer , E. Weber-Ban , M. Wieczorek","examDetail":"Session exam, written 75 minutes","periodicity":"yearly"},
+    {"id":"551-0307-01L","title":"Molecular and Structural Biology II: Molecular Machines and Cellular Assemblies","ects":3,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":207451,"vvzSem":"2027S","lect":"M. Pilhofer , M. Hospenthal , V. Korkhov , K. Locher","examDetail":"Session exam, written 150 minutes / written 75 minutes","periodicity":"yearly"},
+    {"id":"551-0313-00L","title":"Microbiology (Part I)","ects":3,"sem":"HS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":204032,"vvzSem":"2026W","lect":"W.‑D. Hardt , L. Eberl , J. Newson , J. Piel , M. Pilhofer , A. Vagstad","examDetail":"Session exam, written 75 minutes","periodicity":"yearly"},
+    {"id":"551-0314-00L","title":"Microbiology (Part II)","ects":3,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":208163,"vvzSem":"2027S","lect":"W.‑D. Hardt , L. Eberl , J. Piel , J. Vorholt-Zambelli","examDetail":"Session exam, written 150 minutes / written 75 minutes","periodicity":"yearly"},
+    {"id":"551-0318-00L","title":"Immunology II","ects":3,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":209106,"vvzSem":"2027S","lect":"M. Kopf , N. Cabezas Wallscheid , I. Quast , E. Slack , J. Zindel","examDetail":"Session exam, written 120 minutes / written 60 minutes","periodicity":"yearly"},
+    {"id":"551-0338-00L","title":"Current Approaches in Single Cell Analysis (University of Zurich)","ects":2,"sem":"FS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":209093,"vvzSem":"2027S","lect":"B. Bodenmiller , University lecturers","examDetail":"Graded semester performance","periodicity":"yearly","note":"Register with the University of Zurich. See the VVZ for the UZH module and deadlines."},
+    {"id":"551-1404-00L","title":"RNA and Proteins: Post-Translational Regulation of Gene Expression (University of Zurich)","ects":3,"sem":"FS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":208465,"vvzSem":"2027S","lect":"University lecturers","examDetail":"Graded semester performance","periodicity":"yearly","note":"Register with the University of Zurich. See the VVZ for the UZH module and deadlines."},
+    {"id":"636-0016-00L","title":"Computational Systems Biology: Stochastic Approaches","ects":4,"sem":"NA","exam":"?","counts":[{"cat":"Kernfächer - Biosystems"}],"vvz":204839,"vvzSem":"2026W","lect":"M. H. Khammash","note":"Listed in the VVZ as not taking place in HS26."},
+    {"id":"636-0022-00L","title":"Design of Experiments","ects":4,"sem":"FS","exam":"oral","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":209453,"vvzSem":"2027S","lect":"H.‑M. Kaltenbach","examDetail":"End-of-semester exam, oral 20 minutes","periodicity":"yearly"},
+    {"id":"636-0109-00L","title":"Stem Cells: Biology and Therapeutic Manipulation","ects":4,"sem":"NA","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":204378,"vvzSem":"2026W","lect":"T. Schroeder","note":"Listed in the VVZ as not taking place in HS26."},
+    {"id":"636-0110-00L","title":"ImmunoEngineering","ects":4,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":209465,"vvzSem":"2027S","lect":"S. Reddy","examDetail":"End-of-semester exam, written 90 minutes","periodicity":"yearly"},
+    {"id":"636-0111-00L","title":"Synthetic Biology","ects":4,"sem":"FS","exam":"written","counts":[{"cat":"Kernfächer - Biosystems"}],"vvz":209316,"vvzSem":"2027S","lect":"S. Panke , J. Stelling","examDetail":"Session exam, written 120 minutes","periodicity":"yearly"},
+    {"id":"636-0113-00L","title":"Genome Engineering","ects":4,"sem":"NA","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":208764,"vvzSem":"2027S","lect":"R. Platt","note":"Listed in the VVZ as not taking place in FS27."},
+    {"id":"636-0122-00L","title":"Introduction to Scientific Computing","ects":4,"sem":"FS","exam":"oral","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":207615,"vvzSem":"2027S","lect":"R. Vetter","examDetail":"Session exam, oral 20 minutes","periodicity":"yearly"},
+    {"id":"636-0124-00L","title":"Science to Medicines: Impacting Patient Lives","ects":2,"sem":"FS","exam":"written","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":209015,"vvzSem":"2027S","lect":"S. Poehling","examDetail":"End-of-semester exam, written 120 minutes","periodicity":"yearly"},
+    {"id":"636-0511-00L","title":"Developmental Neuroscience (University of Basel)","ects":2,"sem":"NA","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":203414,"vvzSem":"2026W","lect":"external organisers","note":"Listed in the VVZ as not taking place in HS26."},
+    {"id":"636-0514-00L","title":"Dynamics and Maintenance of the Genome: DNA Replication, Repair, Recombination (University of Basel)","ects":2,"sem":"NA","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":208797,"vvzSem":"2027S","lect":"external organisers","note":"Listed in the VVZ as not taking place in FS27."},
+    {"id":"636-0515-00L","title":"Molecular Medicine I (University of Basel)","ects":2,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":203756,"vvzSem":"2026W","lect":"external organisers","examDetail":"Ungraded semester performance","passFail":true,"periodicity":"yearly"},
+    {"id":"636-0516-00L","title":"Transcription, Regulation and Gene Expression in Eukaryotes (University of Basel)","ects":2,"sem":"NA","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":209224,"vvzSem":"2027S","lect":"external organisers","note":"Listed in the VVZ as not taking place in FS27."},
+    {"id":"636-0518-00L","title":"Molecular Medicine II (University of Basel)","ects":2,"sem":"FS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":208815,"vvzSem":"2027S","lect":"external organisers","examDetail":"Ungraded semester performance","passFail":true,"periodicity":"yearly"},
+    {"id":"636-0530-00L","title":"High Performance Computing (University of Basel)","ects":6,"sem":"FS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":208938,"vvzSem":"2027S","lect":"external organisers","examDetail":"Graded semester performance","periodicity":"yearly"},
+    {"id":"636-0536-00L","title":"Chromatin and Epigenetics (University of Basel)","ects":2,"sem":"FS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":207740,"vvzSem":"2027S","lect":"external organisers","examDetail":"Ungraded semester performance","passFail":true,"periodicity":"two-yearly"},
+    {"id":"636-0554-00L","title":"Modelling and Simulation in Drug Development","ects":2,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":203708,"vvzSem":"2026W","lect":"H.‑M. Kaltenbach","examDetail":"Ungraded semester performance","passFail":true,"periodicity":"yearly"},
+    {"id":"636-0702-00L","title":"Statistical Models in Computational Biology","ects":6,"sem":"FS","exam":"written","counts":[{"cat":"Kernfächer - Data Science"}],"vvz":208475,"vvzSem":"2027S","lect":"N. Beerenwinkel","examDetail":"Session exam, written 90 minutes","periodicity":"yearly"},
+    {"id":"701-1708-00L","title":"Infectious Disease Dynamics","ects":4,"sem":"FS","exam":"oral","counts":[{"cat":"Vertiefungsfächer - Biology"}],"vvz":208871,"vvzSem":"2027S","lect":"R. R. Regös , S. Bonhoeffer , L. Du Plessis , R. D. Kouyos","examDetail":"End-of-semester exam, oral 20 minutes","periodicity":"yearly"},
+    {"id":"752-5500-00L","title":"Applied Bioinformatics: Microbiomes","ects":5,"sem":"HS","exam":"?","counts":[{"cat":"Vertiefungsfächer - Theory"}],"vvz":203995,"vvzSem":"2026W","lect":"N. Bokulich , A. Lavrinienko , M. Ziemski","examDetail":"Graded semester performance","periodicity":"yearly"},
   ],
 });

@@ -8,5 +8,6 @@ examples/
 
 # local working notes, not part of the published repo
 HANDOFF.md
+HANDOFF-PROMPT.md
 
 .DS_Store

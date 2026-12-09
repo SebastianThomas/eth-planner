@@ -85,6 +85,11 @@ for (const { file, def } of programmes) {
   const cats = new Set((def.categories || []).map(c => c.key));
   const majors = new Set(def.majors || []);
   const minors = new Set(def.minors || []);
+  for (const [oldName, newName] of Object.entries(def.minorAliases || {})) {
+    if (minors.has(oldName) || (newName !== "" && !minors.has(newName))) {
+      fail(where(`invalid minor alias "${oldName}" → "${newName}"`));
+    }
+  }
 
   if (def.finalProject && !cats.has(def.finalProject.category)) {
     fail(where(`finalProject.category "${def.finalProject.category}" is not a category`));
@@ -146,7 +151,13 @@ for (const { file, def } of programmes) {
     seenCourses.add(c.id);
 
     if (!c.title) fail(`${at} has no title`);
-    if (typeof c.ects !== "number" || c.ects <= 0) fail(`${at} has a bad ects value: ${c.ects}`);
+    if (!Number.isFinite(c.ects) || c.ects < 0) fail(`${at} has a bad ects value: ${c.ects}`);
+    if (c.ects === 0 && (c.passFail !== true || c.flexEcts || c.mandatory)) {
+      fail(`${at} zero ECTS requires an optional, fixed-credit pass/fail course`);
+    }
+    if (c.vvzSem !== undefined && (!c.vvz || !/^\d{4}[SW]$/.test(c.vvzSem))) {
+      fail(`${at} has a bad VVZ semester: ${c.vvzSem}`);
+    }
     if (!SEMESTERS.has(c.sem)) fail(`${at} has a bad sem value: ${c.sem}`);
     if (!EXAM_MODES.has(c.exam)) fail(`${at} has a bad exam value: ${c.exam}`);
     if (c.exam === "?") unverified++;
@@ -165,9 +176,17 @@ for (const { file, def } of programmes) {
       if (!cats.has(t.cat)) fail(`${at} counts towards unknown category "${t.cat}"`);
       if (t.major && !majors.has(t.major)) fail(`${at} references unknown major "${t.major}"`);
       if (t.minor && !minors.has(t.minor)) fail(`${at} references unknown minor "${t.minor}"`);
+      if (c.ects === 0 && !(def.categories || []).some(x => x.key === t.cat && x.req === 0 && x.max === 0)) {
+        fail(`${at} zero ECTS requires a zero-credit category`);
+      }
     }
     if (c.mandatory && (c.counts.length !== 1 || c.counts[0].major || c.counts[0].minor)) {
       fail(`${at} is mandatory but does not have exactly one unconditional category`);
+    }
+  }
+  for (const [oldId, newId] of Object.entries(def.courseAliases || {})) {
+    if (seenCourses.has(oldId) || !seenCourses.has(newId)) {
+      fail(where(`invalid course alias "${oldId}" → "${newId}"`));
     }
   }
 

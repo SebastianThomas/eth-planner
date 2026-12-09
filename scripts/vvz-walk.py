@@ -13,7 +13,8 @@ Usage:
     python3 scripts/vvz-walk.py 125312 2027S cs-master-2027S.tsv
 
 semkez is 2026W for an autumn semester, 2027S for a spring one.
-Output columns: section path, course code, title, ECTS, type, lecturers, lerneinheitId.
+Output columns: section path, course code, title, ECTS, type, lecturers, lerneinheitId,
+listing comment.
 
 Finding a programme's abschnittId. It changes every semester, and there is no index page
 (sucheLehrangebotPre.view answers 403). Two ways:
@@ -38,8 +39,6 @@ Roots seen in December 2026:
     Robotics, Systems and Control Master       122826   125346
 Applied Mathematics Master has no section tree of its own; it draws on D-MATH's offering.
 
-The title column also absorbs the VVZ's comment text ("Does not take place this
-semester.", participant limits, and so on) - split that off before using the title.
 Assessment mode still needs one fetch per course:
     lerneinheit.view?lerneinheitId=<ID>&semkez=<SEM>&ansicht=LEISTUNGSKONTROLLE&lang=en
 """
@@ -68,7 +67,7 @@ def txt(t):
 
 
 def walk(root, sem):
-    """Every course in the tree under `root`, as (path, code, title, ects, type, lect, id)."""
+    """Read each course row, keeping its listing comment separate from its title."""
     out, page = [], 1
     while True:
         h = get(B + "sucheLehrangebot.view?abschnittId=%s&semkez=%s&ansicht=1&lang=en&seite=%d"
@@ -89,9 +88,14 @@ def walk(root, sem):
             code = txt(tds[0])
             if not re.match(r"^\d{3}-\d{4}-\d{2}[A-Z]$", code):
                 continue
-            lid = re.search(r"lerneinheitId=(\d+)", tds[1]) or re.search(r"lerneinheitId=(\d+)", tds[0])
-            out.append((" > ".join(path[1:]), code, txt(tds[1]), txt(tds[3]),
-                        txt(tds[2]), txt(tds[-1]), lid.group(1) if lid else ""))
+            title_cell = tds[1]
+            comment = re.search(r'<div class="kommentar-le">(.*?)</div>', title_cell, re.S)
+            if comment:
+                title_cell = title_cell[:comment.start()] + title_cell[comment.end():]
+            lid = re.search(r"lerneinheitId=(\d+)", title_cell) or re.search(r"lerneinheitId=(\d+)", tds[0])
+            out.append((" > ".join(path[1:]), code, txt(title_cell), txt(tds[3]),
+                        txt(tds[2]), txt(tds[-1]), lid.group(1) if lid else "",
+                        txt(comment.group(1)) if comment else ""))
         if page >= last:
             break
         page += 1
