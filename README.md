@@ -51,6 +51,9 @@ Pick your programme, major and minor; add courses; assign each one a **category*
   Acknowledgements travel with the plan, and changed conditions can raise a fresh warning.
 - **Assessment modes.** Plan around oral and written exams or coursework. The planner flags
   courses whose assessment mode is unverified.
+- **Course review.** Find courses that fill the remaining credit gaps. Each card previews its
+  category and semester. Add as Open or skip, using buttons, arrow keys or a swipe. Review excess
+  credits to identify ungraded courses that can be marked Dropped while preserving credit coverage.
 - **Offering frequency.** Courses carry a periodicity, and the ones that are *two-yearly* or
   *one-off* are called out — dropping those costs far more than a single year.
 

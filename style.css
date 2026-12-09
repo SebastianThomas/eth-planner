@@ -67,6 +67,39 @@ h1,h2,h3{margin:0;font-weight:650;letter-spacing:-0.01em}
 .alert .alert-action{margin-left:auto}
 .acknowledged-warnings summary{padding:5px 0;color:var(--blue);font-size:13px;cursor:pointer;width:fit-content}
 
+/* ---------------------------------------------------------------- course review */
+.review-dialog{width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:20px;
+  border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink)}
+.review-dialog::backdrop{background:rgba(10,14,20,.55)}
+.review-dialog [hidden]{display:none}
+.review-head,.review-controls,.review-actions,.review-modes,.review-choice,.review-meta{
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.review-head,.review-controls{justify-content:space-between}
+.review-head h2{font-size:17px;color:var(--blue)}
+.review-head h2:focus{outline:none}
+.review-controls{margin:14px 0}
+.review-controls label,.review-choice label{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;font-size:12px}
+.review-dialog select{max-width:100%;min-width:0}
+.review-modes button[aria-pressed="false"]{background:transparent;color:var(--blue);border-color:var(--line)}
+.review-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);
+  padding:16px;touch-action:pan-y;overflow-wrap:anywhere}
+.review-card h3{font-size:20px;line-height:1.25}
+.review-meta{margin:6px 0 12px;color:var(--muted);font-size:12px}
+.review-meta a,.review-gaps summary{color:var(--blue)}
+.review-impact{border-left:3px solid var(--blue);padding:8px 12px;margin:12px 0;background:var(--card)}
+.review-impact ul,.review-gaps ul{margin:5px 0 0;padding-left:18px;font-size:13px}
+.review-impact p{margin:0}
+.review-choice{margin:12px 0 0}
+.review-choice label{flex:1 1 200px;min-width:0;align-items:stretch;flex-direction:column}
+.review-card .hint,.review-card .cnote{margin:8px 0 0}
+.review-gaps{margin:10px 0;font-size:13px}
+.review-gaps summary{cursor:pointer}
+.review-status,.review-empty{color:var(--muted);font-size:13px}
+.review-status:empty{display:none}
+.review-actions{justify-content:flex-end;margin-top:12px}
+.review-actions button:disabled{opacity:.55;cursor:default}
+@media (max-width:520px){.review-dialog{padding:14px}.review-actions .btn{min-height:40px}}
+
 /* ---------------------------------------------------------------- panels */
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:20px}
 .panel h2{font-size:15px;color:var(--blue)}

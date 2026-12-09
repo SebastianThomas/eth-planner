@@ -86,11 +86,12 @@
       preferences: { maxEctsPerSemester: null, maxOralsPerSemester: null },
       plan: {},
       acknowledgedWarnings: [],
+      reviewSkips: [],
     };
   }
 
   function attachWorkspaceAccessors(s) {
-    for (const key of ["profile", "preferences", "plan", "acknowledgedWarnings"]) {
+    for (const key of ["profile", "preferences", "plan", "acknowledgedWarnings", "reviewSkips"]) {
       Object.defineProperty(s, key, { configurable: true,
         get() { return s.workspaces[s.programmeId][key]; },
         set(value) { s.workspaces[s.programmeId][key] = value; } });
@@ -148,6 +149,9 @@
       clean.plan = (raw.plan && typeof raw.plan === "object") ? raw.plan : {};
       if (Array.isArray(raw.acknowledgedWarnings)) {
         clean.acknowledgedWarnings = [...new Set(raw.acknowledgedWarnings.filter(key => typeof key === "string"))];
+      }
+      if (Array.isArray(raw.reviewSkips)) {
+        clean.reviewSkips = [...new Set(raw.reviewSkips.filter(key => typeof key === "string"))];
       }
       // Keep progress when a catalogue replaces a placeholder with an official course code.
       for (const [oldId, newId] of Object.entries(def?.courseAliases || {})) {
@@ -373,6 +377,13 @@
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
+  function catalogueLink(course) {
+    const term = /^\d{4}[SW]$/.test(course.vvzSem) ? course.vvzSem : (course.sem === "FS" ? "2026S" : "2026W");
+    return /^\d+$/.test(course.vvz)
+      ? `<a href="https://www.vvz.ethz.ch/Vorlesungsverzeichnis/lerneinheit.view?lerneinheitId=${course.vvz}&semkez=${term}&lang=en" target="_blank" rel="noopener">VVZ</a>`
+      : "";
+  }
+
   /* ------------------------------------------------------------ alerts */
 
   function buildAlerts() {
@@ -536,6 +547,7 @@
     renderPlan();
     renderCatalogue();
     renderFoot();
+    if (reviewDialog.open) renderCourseReview();
     save();
   }
 
@@ -616,7 +628,7 @@
 
   function renderCategories() {
     const rows = [];
-    const push = (key, req, done, now, later, live, note, indent) => {
+    const push = (key, req, done, now, later, live, note, indent, reviewKey) => {
       const fixed = done + now + later;
       const mf = Math.max(0, req - fixed), ml = Math.max(0, req - live);
       const me = Math.max(0, req - done);
@@ -625,29 +637,31 @@
         : mf === 0 ? `<span class="pill prov">covered, awaiting grades</span>`
         : ml === 0 ? `<span class="pill later">${mf} ECTS still to arrange</span>`
         : `<span class="pill short">${mf} ECTS needed · ${ml} unplanned</span>`;
+      const review = ml > 0 ? ` <button type="button" class="btn ghost sm" data-review-gap="${esc(reviewKey)}"
+        aria-label="${esc(`Find courses for ${key}`)}">Find courses</button>` : "";
       rows.push(`<tr><td${indent ? ' style="padding-left:22px"' : ""}>${indent ? `<em>${esc(key)}</em>` : `<strong>${esc(key)}</strong>`}</td>
         <td class="num">${done || "&ndash;"}</td>
         <td class="num">${now || "&ndash;"}</td>
         <td class="num">${later || "&ndash;"}</td>
         <td class="num${req && mf > 0 ? (ml > 0 ? " credit-short" : " credit-pending") : ""}">${req || "&ndash;"}</td>
-        <td>${pill}</td><td class="cnote">${esc(note || "")}</td></tr>`);
+        <td>${pill}${review}</td><td class="cnote">${esc(note || "")}</td></tr>`);
     };
     for (const c of categoryList()) {
       if (c.key === "(not counted)") continue;
       push(c.key, c.req, sumBy(EARNED, c.key), provNow(c.key), provLater(c.key),
-           sumBy(TIER.live, c.key), c.note, false);
+           sumBy(TIER.live, c.key), c.note, false, PlannerCourseReview.categoryKey(c.key));
       for (const g of prog.groups || []) {
         if (g.members[g.members.length - 1] === c.key) {
           push(g.key, g.req, groupSum(EARNED, g),
                g.members.reduce((a, m) => a + provNow(m), 0),
                g.members.reduce((a, m) => a + provLater(m), 0),
-               groupSum(TIER.live, g), g.note, true);
+               groupSum(TIER.live, g), g.note, true, PlannerCourseReview.groupKey(g.key));
         }
       }
     }
     const t = totals();
     push("TOTAL", prog.totalRequired, t.earned, t.now, t.later, t.live,
-      prog.maxAccreditable ? `At most ${prog.maxAccreditable} ECTS may be accredited.` : "", false);
+      prog.maxAccreditable ? `At most ${prog.maxAccreditable} ECTS may be accredited.` : "", false, "total");
     $("#cat-table tbody").innerHTML = rows.join("");
   }
 
@@ -720,6 +734,7 @@
   }
 
   function renderPlan() {
+    $("#review-excess-open").hidden = totals().live <= prog.totalRequired;
     const ids = Object.keys(state.plan).filter(id => CAT[id]);
     const so = Object.fromEntries(semesters().map((s, i) => [s, i]));
     const to = Object.fromEntries(STATUSES.map((s, i) => [s, i]));
@@ -729,10 +744,7 @@
     $("#plan-empty").hidden = visible.length > 0;
     $("#plan-table tbody").innerHTML = visible.map(id => {
       const p = state.plan[id], c = CAT[id];
-      const vvzSemester = /^\d{4}[SW]$/.test(c.vvzSem) ? c.vvzSem : (c.sem === "FS" ? "2026S" : "2026W");
-      const vvzLink = /^\d+$/.test(c.vvz)
-        ? ` &middot; <a href="https://www.vvz.ethz.ch/Vorlesungsverzeichnis/lerneinheit.view?lerneinheitId=${c.vvz}&semkez=${vvzSemester}&lang=en" target="_blank" rel="noopener">VVZ</a>`
-        : "";
+      const vvzLink = catalogueLink(c);
       const tier = TIER_OF[p.status];
       // every category is listed so the shape of the programme stays visible,
       // but the ones this course cannot count in for your major/minor are disabled
@@ -743,7 +755,7 @@
         <td><div class="ctitle">${esc(c.title)}${c.foreignFrom
             ? ` <span class="warnicon" tabindex="0" title="${esc(`From ${c.foreignFrom}, not this programme's own list. ${FOREIGN_WARNING}`)}">&#9888;</span>`
             : ""}</div>
-          <div class="cid">${esc(c.id)}${vvzLink}</div>
+          <div class="cid">${esc(c.id)}${vvzLink ? ` &middot; ${vvzLink}` : ""}</div>
           ${c.examDetail ? `<div class="cnote">${esc(c.examDetail)}</div>` : ""}
           ${c.note ? `<div class="cnote">${esc(c.note)}</div>` : ""}</td>
         <td class="num">${c.flexEcts
@@ -853,8 +865,9 @@
   }
 
   function examPill(e) {
-    const label = { oral: "oral", written: "written", none: "no exam", "?": "?" }[e] || e;
-    return `<span class="pill ${e === "?" ? "unk" : e}">${label}</span>`;
+    const mode = ["oral", "written", "none"].includes(e) ? e : "unk";
+    const label = { oral: "oral", written: "written", none: "no exam", unk: "?" }[mode];
+    return `<span class="pill ${mode}">${label}</span>`;
   }
 
   /** `enabled` (optional) lists the values that may be picked; the rest render disabled. */
@@ -866,7 +879,306 @@
       }).join("") + `</select>`;
   }
 
+  /* ------------------------------------------------------------ course review */
+
+  const reviewDialog = $("#course-review");
+  let review = null;
+
+  function reviewSkipKey(courseId) {
+    return JSON.stringify([state.profile.major, state.profile.minor, review.mode, courseId]);
+  }
+
+  function semesterOrder(value) {
+    const match = /^(HS|FS)(\d{2})$/.exec(value);
+    return match ? Number(match[2]) * 2 + (match[1] === "HS" ? 1 : 0) : -1;
+  }
+
+  function reviewSemesters(course, loads) {
+    const [year, season] = /^(\d{4})([SW])$/.exec(course.vvzSem)?.slice(1) || [];
+    const catalogueTerm = year ? (season === "S" ? "FS" : "HS") + year.slice(-2) : "";
+    const rare = PERIODICITY[course.periodicity]?.risk;
+    const inactive = /\b(?:not taking place|does not take place|will not take place|not offered|cancelled|canceled)\b/i.test(course.note || "");
+    const earliest = Math.max(semesterOrder(semesterForDate(new Date())), semesterOrder(currentSemester()));
+    const maxEcts = pref("maxEctsPerSemester"), maxOrals = pref("maxOralsPerSemester");
+    const terms = inactive || course.sem === "NA" ? [] : [...new Set(state.profile.semesters)]
+      .filter(term => semesterOrder(term) >= earliest && (course.sem === "BOTH" || term.startsWith(course.sem)) &&
+        (!rare || (term === catalogueTerm && /^\d+$/.test(course.vvz))))
+      .sort((a, b) => semesterOrder(a) - semesterOrder(b))
+      .map(term => {
+        const { ects = 0, orals = 0 } = loads.get(term) || {};
+        const oral = course.exam === "oral";
+        const fits = (!maxEcts || ects + course.ects <= maxEcts) &&
+          (!oral || maxOrals == null || orals + 1 <= maxOrals);
+        return { term, ects, orals, fits };
+      });
+    const preferred = terms.find(x => x.fits)?.term || UNDECIDED;
+    const note = inactive ? "The catalogue flags an inactive offering. Check the course before scheduling."
+      : !terms.length ? "An offering could not be matched to your planned semesters."
+      : preferred === UNDECIDED ? "The matching semesters exceed your workload preferences."
+      : "Semester suggestions use the catalogue’s offering information. Check the term before registering.";
+    return { terms, preferred, note };
+  }
+
+  function reviewCandidates() {
+    const workload = entries(COUNTED);
+    const model = PlannerCourseReview.analyze(prog, workload.filter(countsTowardDegree));
+    if (review.mode === "excess") {
+      const items = entries(["Open", "Waitlist", "Fixed", "Registered"])
+        .filter(countsTowardDegree)
+        .flatMap(entry => {
+          const removal = model.removal(entry, gradeOf(entry.id));
+          return removal ? [{ ...removal, course: entry.course }] : [];
+        });
+      return { model, items };
+    }
+
+    const loads = new Map();
+    for (const entry of workload) {
+      const load = loads.get(entry.semester) || { ects: 0, orals: 0 };
+      load.ects += entry.ects;
+      if (entry.course.exam === "oral") load.orals++;
+      loads.set(entry.semester, load);
+    }
+    const items = prog.catalogue.flatMap(course => {
+      if (Object.hasOwn(state.plan, course.id) || course.mandatory) return [];
+      const choices = model.additions(course, eligibleCats(course), review.focus);
+      const best = choices[0];
+      if (!best?.impact.length || (review.focus !== "all" && !best.focused)) return [];
+      const schedule = reviewSemesters(course, loads);
+      return [{ course, choices, schedule, rank: [...best.rank, schedule.preferred === UNDECIDED ? 0 : 1] }];
+    });
+    return { model, items };
+  }
+
+  function reviewCard(item) {
+    const course = item.course, vvz = catalogueLink(course);
+    const heading = `<h3 id="review-course-title" tabindex="-1">${esc(course.title)}</h3>
+      <p class="review-meta">${esc(course.id)} &middot; ${esc(item.entry?.ects ?? course.ects)} ECTS
+        ${course.exam === "?" ? '<span class="pill unk">Assessment unverified</span>' : examPill(course.exam)}
+        ${periodicityPill(course.periodicity)} ${vvz}</p>`;
+    const details = course.examDetail ? `<p class="cnote">${esc(course.examDetail)}</p>` : "";
+    const note = course.note ? `<p class="cnote">${esc(course.note)}</p>` : "";
+    if (review.mode === "excess") {
+      const { entry, reduced, total, categoryTotal } = item;
+      const effect = reduced
+        ? `<p>Degree total <strong>${total} → ${total - reduced} ECTS</strong> · ${esc(entry.category)} <strong>${categoryTotal} → ${categoryTotal - reduced} ECTS</strong></p>`
+        : "<p>This course is on the waitlist. Dropping it frees 0 planned ECTS.</p>";
+      return `<article class="review-card" aria-labelledby="review-course-title">${heading}
+        <p>${esc(entry.status)} · ${esc(entry.semester === UNDECIDED ? "Unscheduled" : entry.semester)}</p>
+        <div class="review-impact">${effect}</div>
+        ${entry.status === "Registered" ? '<p class="hint">Marking this course dropped only updates the planner. Withdraw through the university separately.</p>' : ""}
+        ${details}${note}</article>`;
+    }
+
+    const { choices, schedule } = item;
+    const choice = choices.find(option => option.category === review.category) || choices[0];
+    const term = schedule.terms.find(option => option.term === review.semester);
+    const impact = choice.impact;
+    const load = term ? `<p class="hint">${esc(term.term)} load: ${term.ects} → ${term.ects + course.ects} ECTS${course.exam === "oral"
+      ? ` · oral assessments: ${term.orals} → ${term.orals + 1}` : ""}${term.fits ? "" : " · above your workload limit"}</p>` : "";
+    return `<article class="review-card" aria-labelledby="review-course-title">${heading}
+      <div class="review-impact"><strong>${course.ects} ECTS as ${esc(choice.category)}</strong>
+        ${impact.length ? `<ul>${impact.map(gap => `<li>${esc(gap.label)} gap: <strong>${gap.from} → ${gap.missing} ECTS</strong></li>`).join("")}</ul>`
+          : "<p>No current credit gap improves with this category.</p>"}</div>
+      <div class="review-choice">
+        <label>Counts towards <select id="review-category" class="inp">${choices.map(option =>
+          `<option${option === choice ? " selected" : ""}>${esc(option.category)}</option>`).join("")}</select></label>
+        <label>Semester <select id="review-semester" class="inp">
+          <option value="${esc(UNDECIDED)}"${term ? "" : " selected"}>Unscheduled</option>
+          ${schedule.terms.map(option => `<option value="${esc(option.term)}"${option === term ? " selected" : ""}>${esc(option.term)}${option.fits ? "" : " (above limit)"}</option>`).join("")}
+        </select></label>
+      </div>${load}<p class="hint">${esc(schedule.note)}</p>${details}${note}</article>`;
+  }
+
+  function renderCourseReview(focusAfter = false) {
+    if (!review || review.workspace !== state.workspaces[state.programmeId]) {
+      reviewDialog.close();
+      return;
+    }
+    const { model, items } = reviewCandidates();
+    const gaps = model.gaps.filter(gap => gap.missing > 0);
+    const find = review.mode === "find";
+    const forbidden = (prog.forbiddenCombinations || []).some(([major, minor]) =>
+      major === state.profile.major && minor === state.profile.minor);
+    const saved = new Set(state.reviewSkips);
+    const skipped = items.filter(item => saved.has(reviewSkipKey(item.course.id)));
+    const visible = forbidden ? [] : items.filter(item => review.showSkipped === saved.has(reviewSkipKey(item.course.id)));
+    visible.sort((a, b) => PlannerCourseReview.compareRank(a, b) ||
+      a.course.title.localeCompare(b.course.title) || a.course.id.localeCompare(b.course.id));
+    const previous = review.item;
+    const item = visible[0];
+    review.item = item;
+    if (item?.course.id !== previous?.course.id || (item && !item.choices?.some(choice => choice.category === review.category))) {
+      review.category = item?.choices?.[0].category;
+      review.semester = item?.schedule?.preferred;
+    }
+    $("#review-find").setAttribute("aria-pressed", String(find));
+    $("#review-excess").setAttribute("aria-pressed", String(!find));
+    $("#review-focus-label").hidden = !find;
+    $("#review-focus").innerHTML = `<option value="all">All credit gaps</option>` + gaps.map(gap =>
+      `<option value="${esc(gap.key)}">${esc(gap.label)} · ${gap.missing} ECTS missing</option>`).join("");
+    if (review.focus !== "all" && !gaps.some(gap => gap.key === review.focus)) {
+      const finished = model.gaps.find(gap => gap.key === review.focus);
+      $("#review-focus").add(new Option(finished ? `${finished.label} · covered in plan` : "Selected requirement", review.focus));
+    }
+    $("#review-focus").value = review.focus;
+    const skipToggle = $("#review-skipped");
+    skipToggle.hidden = !skipped.length && !review.showSkipped;
+    skipToggle.textContent = review.showSkipped ? "Back to suggestions" : `Show skipped (${skipped.length})`;
+    $("#review-undo").disabled = !review.undo;
+    $("#review-skip").hidden = !item;
+    $("#review-skip").textContent = review.showSkipped ? "Restore" : "Skip";
+    const accept = $("#review-accept");
+    accept.hidden = !item;
+    accept.textContent = find ? "Add to plan" : "Mark dropped";
+    accept.classList.toggle("danger-solid", !find);
+    let empty;
+    if (forbidden) empty = "Choose a permitted major and minor combination in Setup to review courses.";
+    else if (review.showSkipped) empty = "There are no skipped courses for this review.";
+    else if (skipped.length) empty = "Show skipped to revisit courses you passed over.";
+    else if (!find) empty = model.uncertainRemainder ? "Review the overlapping credit rules in your plan before dropping courses."
+      : totals().live <= prog.totalRequired ? "The plan is within the degree’s credit requirement."
+      : "No ungraded course can be safely dropped while preserving the modeled credit requirements.";
+    else if (!gaps.length) empty = model.uncertainRemainder
+      ? "The category and group requirements are covered. Check the overlapping rules for the remaining eligible credits."
+      : "The credit requirements are covered in your plan. Review Open courses in Your plan to arrange them.";
+    else if (!gaps.some(gap => gap.key === review.focus) && review.focus !== "all") empty = "This requirement is covered in your plan. Choose All credit gaps to keep reviewing.";
+    else empty = "No eligible course fills this gap within your programme’s limits. Review your existing assignments or browse the catalogue.";
+
+    const remaining = find && gaps.length
+      ? `<details class="review-gaps"><summary>Credit gaps (${gaps.length})</summary><ul>${gaps.map(gap =>
+        `<li>${esc(gap.label)} · ${gap.missing} ECTS</li>`).join("")}</ul></details>` : "";
+    $("#review-content").innerHTML = (item ? reviewCard(item) : `<p class="review-empty">${esc(empty)}</p>`) + remaining;
+    $("#review-status").textContent = item ? `${visible.length} ${review.showSkipped ? "skipped" : "eligible"} course${visible.length === 1 ? "" : "s"} to review.` : "";
+    $("#review-gesture").hidden = !find || !item || review.showSkipped;
+    if (focusAfter) ($("#review-course-title") || $("#review-title")).focus();
+  }
+
+  function addOpenCourse(course, category, semester) {
+    if (Object.hasOwn(state.plan, course.id) || !eligibleCats(course).includes(category)) return;
+    const entry = { status: "Open", category, semester };
+    if (course.flexEcts) entry.ects = course.ects;
+    state.plan[course.id] = entry;
+    return entry;
+  }
+
+  function recordReviewSkip(key, skip) {
+    const saved = new Set(state.reviewSkips);
+    if (skip) saved.add(key); else saved.delete(key);
+    state.reviewSkips = [...saved];
+  }
+
+  function reviewAction(action) {
+    const item = review?.item;
+    if (!item || !reviewDialog.open) return;
+    const { course } = item;
+    if (action === "skip") {
+      const key = reviewSkipKey(course.id), wasSkipped = state.reviewSkips.includes(key);
+      recordReviewSkip(key, !wasSkipped);
+      review.undo = () => recordReviewSkip(key, wasSkipped);
+    } else if (action === "accept") {
+      let entry, oldStatus;
+      if (review.mode === "find") {
+        if (!item.choices.some(choice => choice.category === review.category) ||
+            (review.semester !== UNDECIDED && !item.schedule.terms.some(term => term.term === review.semester))) return;
+        entry = addOpenCourse(course, review.category, review.semester);
+        if (!entry) return;
+      } else {
+        entry = state.plan[course.id];
+        if (!entry || entry.status !== item.entry.status || gradeOf(course.id) !== null || course.mandatory) return;
+        oldStatus = entry.status;
+        entry.status = "Dropped";
+      }
+      const snapshot = JSON.stringify(entry);
+      review.undo = () => {
+        if (state.plan[course.id] !== entry || JSON.stringify(entry) !== snapshot) return false;
+        if (oldStatus) entry.status = oldStatus; else delete state.plan[course.id];
+        return true;
+      };
+      toast(`${oldStatus ? "Marked dropped" : "Added as Open"} · ${course.title}`);
+    }
+    render();
+    ($("#review-course-title") || $("#review-title")).focus();
+  }
+
+  function openCourseReview(opener) {
+    review = { opener, workspace: state.workspaces[state.programmeId], mode: opener.dataset.reviewMode || "find",
+      focus: opener.dataset.reviewGap, showSkipped: false };
+    renderCourseReview();
+    reviewDialog.showModal();
+    $("#review-title").focus();
+  }
+
   /* ------------------------------------------------------------ events */
+
+  for (const [selector, mode] of [["#review-find", "find"], ["#review-excess", "excess"]]) {
+    $(selector).addEventListener("click", () => {
+      if (review.mode === mode) return;
+      review.mode = mode;
+      review.item = null;
+      review.showSkipped = false;
+      renderCourseReview();
+    });
+  }
+  $("#review-focus").addEventListener("change", e => {
+    review.focus = e.target.value;
+    review.item = null;
+    renderCourseReview();
+  });
+  $("#review-content").addEventListener("change", e => {
+    if (e.target.id === "review-category") review.category = e.target.value;
+    else if (e.target.id === "review-semester") review.semester = e.target.value;
+    else return;
+    renderCourseReview();
+    document.getElementById(e.target.id)?.focus();
+  });
+  $("#review-skipped").addEventListener("click", () => {
+    review.showSkipped = !review.showSkipped;
+    renderCourseReview(true);
+  });
+  for (const [selector, action] of [["#review-skip", "skip"], ["#review-accept", "accept"]]) {
+    $(selector).addEventListener("click", e => { if (e.detail < 2) reviewAction(action); });
+  }
+  $("#review-undo").addEventListener("click", () => {
+    const undo = review.undo;
+    if (!undo) return;
+    review.undo = null;
+    const undone = undo();
+    render();
+    $("#review-title").focus();
+    toast(undone === false ? "The plan entry changed since this action." : "Review action undone");
+  });
+  reviewDialog.addEventListener("close", () => {
+    const opener = review?.opener;
+    review = null;
+    if (opener) (opener.isConnected ? opener : $("#review-open"))?.focus();
+  });
+  reviewDialog.addEventListener("keydown", e => {
+    if (review?.mode !== "find" || review.showSkipped || e.repeat ||
+        e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest("input, select, textarea, a, summary")) return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    reviewAction(e.key === "ArrowRight" ? "accept" : "skip");
+  });
+
+  let swipe = null;
+  const reviewContent = $("#review-content");
+  reviewContent.addEventListener("pointerdown", e => {
+    const card = e.target.closest(".review-card");
+    if (!card || review.mode !== "find" || review.showSkipped ||
+        !["touch", "pen"].includes(e.pointerType) || !e.isPrimary || e.target.closest("a, button, select, label")) return;
+    swipe = { card, pointer: e.pointerId, x: e.clientX, y: e.clientY };
+  });
+  reviewContent.addEventListener("pointercancel", () => { swipe = null; });
+  reviewContent.addEventListener("pointerup", e => {
+    if (swipe?.pointer !== e.pointerId) return;
+    const { card, x, y } = swipe;
+    swipe = null;
+    const dx = e.clientX - x, dy = e.clientY - y;
+    if (card.isConnected && Math.abs(dx) >= 64 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      reviewAction(dx > 0 ? "accept" : "skip");
+    }
+  });
 
   document.addEventListener("change", e => {
     const t = e.target, d = t.dataset;
@@ -928,6 +1240,11 @@
   document.addEventListener("input", e => { if (e.target.id === "cat-search") renderCatalogue(); });
 
   document.addEventListener("click", e => {
+    const reviewButton = e.target.closest("[data-review-gap]");
+    if (reviewButton && !reviewDialog.open) {
+      openCourseReview(reviewButton);
+      return;
+    }
     const warning = e.target.closest("#alerts [data-warning-key]");
     if (warning) {
       const key = warning.dataset.warningKey;
@@ -950,8 +1267,7 @@
       const sems = state.profile.semesters;
       const guess = c.sem === "HS" ? sems.find(s => /^HS/i.test(s))
                   : c.sem === "FS" ? sems.find(s => /^FS/i.test(s)) : null;
-      state.plan[c.id] = { status: "Open", category: cats[0], semester: guess || UNDECIDED };
-      if (c.flexEcts) state.plan[c.id].ects = c.ects;
+      if (!addOpenCourse(c, cats[0], guess || UNDECIDED)) return;
       render(); toast(`Added ${c.title}`); return;
     }
     const addForeign = e.target.closest("[data-add-foreign]");

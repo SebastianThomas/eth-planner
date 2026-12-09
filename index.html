@@ -40,6 +40,29 @@
   </form>
 </dialog>
 
+<dialog id="course-review" class="review-dialog" aria-labelledby="review-title">
+  <div class="review-head">
+    <h2 id="review-title" tabindex="-1">Course review</h2>
+    <form method="dialog"><button class="btn ghost sm">Done</button></form>
+  </div>
+  <div class="review-controls">
+    <div class="review-modes" role="group" aria-label="Review mode">
+      <button type="button" id="review-find" class="btn sm" aria-pressed="true">Find courses</button>
+      <button type="button" id="review-excess" class="btn sm" aria-pressed="false">Review excess credits</button>
+    </div>
+    <label id="review-focus-label">Credit requirement <select id="review-focus" class="inp"></select></label>
+  </div>
+  <div id="review-content"></div>
+  <p id="review-status" class="review-status" role="status"></p>
+  <p id="review-gesture" class="hint">Swipe left or press ← to skip. Swipe right or press → to add.</p>
+  <div class="review-actions">
+    <button type="button" id="review-skipped" class="btn ghost sm" hidden></button>
+    <button type="button" id="review-undo" class="btn ghost sm" disabled>Undo</button>
+    <button type="button" id="review-skip" class="btn ghost">Skip</button>
+    <button type="button" id="review-accept" class="btn">Add to plan</button>
+  </div>
+</dialog>
+
 <main class="wrap">
 
   <p class="disclaimer" role="note">
@@ -117,7 +140,11 @@
   <section class="panel">
     <div class="panelhead">
       <h2>Your plan</h2>
-      <label class="chk"><input type="checkbox" id="show-inactive"> show dropped and not taken</label>
+      <div class="filters">
+        <button type="button" id="review-open" class="btn sm" data-review-gap="all">Find courses</button>
+        <button type="button" id="review-excess-open" class="btn ghost sm" data-review-gap="all" data-review-mode="excess" hidden>Review excess credits</button>
+        <label class="chk"><input type="checkbox" id="show-inactive"> show dropped and not taken</label>
+      </div>
     </div>
     <div class="tablewrap">
       <table id="plan-table">
@@ -178,6 +205,7 @@
 <script src="programmes/eth-msc-cyber-security-2019.js"></script>
 <script src="programmes/eth-msc-robotics-systems-and-control-2009.js"></script>
 <script src="programmes/eth-msc-computational-biology-2017.js"></script>
+<script src="course-review.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@ jobs:
       # consistent, which is what actually breaks this project.
       - name: Syntax-check JavaScript
         run: |
-          for f in app.js programmes/*.js; do
+          for f in app.js course-review.js programmes/*.js; do
             node --check "$f" || exit 1
             echo "ok  $f"
           done
@@ -35,3 +35,6 @@ jobs:
       # other programmes cannot silently move them.
       - name: MSc CS regression
         run: node scripts/regression-cs.mjs
+
+      - name: Course review regression
+        run: node --test scripts/course-review.test.mjs

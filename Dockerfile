@@ -3,7 +3,7 @@
 FROM nginx:stable-alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY index.html style.css app.js /usr/share/nginx/html/
+COPY index.html style.css course-review.js app.js /usr/share/nginx/html/
 COPY programmes /usr/share/nginx/html/programmes
 
 EXPOSE 80
