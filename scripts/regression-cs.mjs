@@ -25,8 +25,9 @@ const EXPECTED = {
   // Advanced Compiler Design, 22 seminars, 3 practical-work courses, 7 free electives and 4
   // courses of other majors), each one read off the VVZ; and dropped the older unverified
   // duplicate row for 851-0740-00L in favour of the verified one.
-  // 38 previously unverified assessments confirmed against the VVZ.
-  exams: { written: 55, oral: 24, none: 57, "?": 26 },
+  // 38 previously unverified assessments confirmed against the VVZ, then nine more
+  // with explicit components or archived assessment pages in the follow-up check.
+  exams: { written: 58, oral: 30, none: 57, "?": 17 },
   minimaSum: 92,          // sum of category req
   groupExcess: 10,        // "Major total" 26 minus (Core 16 + Elective 0)
   remainderCredits: 18,   // 92 + 10 + 18 = 120
