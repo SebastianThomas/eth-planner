@@ -28,6 +28,7 @@
  * minors[]           selectable minors (may be empty)
  * minorAliases       optional map of former minor names to current names or "" if retired
  * courseAliases      optional map of retired course IDs to their replacements in this catalogue
+ * examBlockCategories[]  categories whose courses are assessed as part of a block
  * categories[]       { key, req, max, note }
  * groups[]           { key, members[], req, note }   e.g. major core + elective >= 26
  * remainder          { credits, allowedCategories[] } - the credits topping the plan up to
@@ -42,6 +43,7 @@
  *   id, title, ects, sem ("HS"|"FS"|"BOTH"|"NA"), exam ("oral"|"written"|"none"|"?"),
  *   examDetail?, lect?, vvz?, vvzSem? (e.g. "2027S", semester of the VVZ ID), note?,
  *   flexEcts?: [min,max], mandatory?: true, passFail?: true,
+ *   individualAssessment?: true (course exception within an exam-block category),
  *   counts: [ { cat, major?, minor? }, ... ]
  *   Zero ECTS is allowed for pass/fail units in a zero-credit category.
  *

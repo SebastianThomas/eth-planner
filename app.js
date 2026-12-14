@@ -155,9 +155,11 @@
       }
       // Keep progress when a catalogue replaces a placeholder with an official course code.
       for (const [oldId, newId] of Object.entries(def?.courseAliases || {})) {
-        if (!Object.hasOwn(clean.plan, oldId)) continue;
-        if (!Object.hasOwn(clean.plan, newId)) clean.plan[newId] = clean.plan[oldId];
-        delete clean.plan[oldId];
+        for (const [from, to] of [[oldId, newId], [retakeId(oldId), retakeId(newId)]]) {
+          if (!Object.hasOwn(clean.plan, from)) continue;
+          if (!Object.hasOwn(clean.plan, to)) clean.plan[to] = clean.plan[from];
+          delete clean.plan[from];
+        }
       }
       const minorAliases = def?.minorAliases || {};
       if (Object.hasOwn(minorAliases, clean.profile.minor)) {
@@ -188,13 +190,16 @@
   // cross-programme addition (see addForeignCourse). Backfilled from whichever other
   // programme they came from, so the plan table keeps rendering them across reloads.
   const NOT_COUNTED = "(not counted)";
+  const RETAKE_SUFFIX = "::retake";
+  const retakeId = id => id + RETAKE_SUFFIX;
+
   function byId() {
     const own = (prog ? prog.catalogue : []).map(c => [c.id, c]);
     const ownIds = new Set(own.map(([id]) => id));
     const planIds = Object.keys((state && state.plan) || {});
     const foreign = [];
     for (const id of planIds) {
-      if (ownIds.has(id)) continue;
+      if (ownIds.has(id) || id.endsWith(RETAKE_SUFFIX)) continue;
       for (const p of programmes) {
         if (p === prog) continue;
         const c = (p.catalogue || []).find(x => x.id === id);
@@ -207,7 +212,13 @@
         }
       }
     }
-    return Object.fromEntries(own.concat(foreign));
+    const courses = Object.fromEntries(own.concat(foreign));
+    for (const id of Object.keys(courses)) {
+      if (Object.hasOwn(state.plan, retakeId(id)) && failedAttempt(id, courses[id])) {
+        courses[retakeId(id)] = courses[id];
+      }
+    }
+    return courses;
   }
   let CAT = {};
 
@@ -283,7 +294,7 @@
 
   function entries(statuses) {
     return Object.keys(state.plan)
-      .filter(id => CAT[id] && statuses.includes(state.plan[id].status))
+      .filter(id => CAT[id] && statuses.includes(state.plan[id].status) && !failedAttempt(id))
       .map(id => ({ id, ...state.plan[id], course: CAT[id], ects: ectsOf(id) }));
   }
 
@@ -332,6 +343,14 @@
   function gradeOf(id) {
     const g = state.plan[id] && state.plan[id].grade;
     return typeof g === "number" && Number.isFinite(g) ? g : null;
+  }
+
+  function failedAttempt(id, course = CAT[id]) {
+    const grade = gradeOf(id);
+    const inBlock = !course.individualAssessment &&
+      prog.examBlockCategories?.includes(course.counts?.[0]?.cat);
+    // Block results are recorded via the course status after the block is assessed.
+    return grade !== null && grade < 4 && !course.passFail && !inBlock;
   }
 
   /** Categories the final grade averages over. null = every category. */
@@ -535,7 +554,7 @@
 
   /* ------------------------------------------------------------ render */
 
-  function render() {
+  function render({ persist = true } = {}) {
     if (!prog) return;
     CAT = byId();
     ensureMandatory();
@@ -548,7 +567,7 @@
     renderCatalogue();
     renderFoot();
     if (reviewDialog.open) renderCourseReview();
-    save();
+    if (persist) save();
   }
 
   function renderSetup() {
@@ -746,6 +765,10 @@
       const p = state.plan[id], c = CAT[id];
       const vvzLink = catalogueLink(c);
       const tier = TIER_OF[p.status];
+      const isRetake = id === retakeId(c.id);
+      const hasRetake = !isRetake && !!CAT[retakeId(id)];
+      const failed = failedAttempt(id);
+      const canRemove = !hasRetake && (isRetake || !c.mandatory);
       // every category is listed so the shape of the programme stays visible,
       // but the ones this course cannot count in for your major/minor are disabled
       const allowed = eligibleCats(c).concat(["(not counted)"]).filter(uniq);
@@ -755,7 +778,7 @@
         <td><div class="ctitle">${esc(c.title)}${c.foreignFrom
             ? ` <span class="warnicon" tabindex="0" title="${esc(`From ${c.foreignFrom}, not this programme's own list. ${FOREIGN_WARNING}`)}">&#9888;</span>`
             : ""}</div>
-          <div class="cid">${esc(c.id)}${vvzLink ? ` &middot; ${vvzLink}` : ""}</div>
+          <div class="cid">${esc(c.id)}${isRetake ? " &middot; Attempt 2" : ""}${failed ? ' &middot; <span class="pill oral">Failed</span>' : ""}${vvzLink ? ` &middot; ${vvzLink}` : ""}</div>
           ${c.examDetail ? `<div class="cnote">${esc(c.examDetail)}</div>` : ""}
           ${c.note ? `<div class="cnote">${esc(c.note)}</div>` : ""}</td>
         <td class="num">${c.flexEcts
@@ -769,8 +792,10 @@
         <td class="num">${c.passFail
           ? '<span class="pill unk">pass/fail</span>'
           : `<input class="inp grade" type="number" min="${GRADE_MIN}" max="${GRADE_MAX}" step="${GRADE_STEP}"
-               value="${gradeOf(id) === null ? "" : gradeOf(id)}" placeholder="&ndash;" data-grade="${esc(id)}">`}</td>
-        <td><button class="iconbtn" data-remove="${esc(id)}" title="${c.mandatory ? "required course" : "remove"}" ${c.mandatory ? "disabled" : ""}>&times;</button></td></tr>`;
+               value="${gradeOf(id) === null ? "" : gradeOf(id)}" placeholder="&ndash;" data-grade="${esc(id)}"${hasRetake ? ' disabled title="Remove the retake to edit this grade"' : ""}>`}</td>
+        <td>${failed && !isRetake && !hasRetake
+          ? `<button class="addbtn" data-retake="${esc(id)}">Plan retake</button>` : ""}
+          <button class="iconbtn" data-remove="${esc(id)}" aria-label="Remove attempt" ${canRemove ? "" : "disabled"}>&times;</button></td></tr>`;
     }).join("");
   }
 
@@ -1078,21 +1103,22 @@
       review.undo = () => recordReviewSkip(key, wasSkipped);
     } else if (action === "accept") {
       let entry, oldStatus;
+      const entryId = item.entry?.id ?? course.id;
       if (review.mode === "find") {
         if (!item.choices.some(choice => choice.category === review.category) ||
             (review.semester !== UNDECIDED && !item.schedule.terms.some(term => term.term === review.semester))) return;
         entry = addOpenCourse(course, review.category, review.semester);
         if (!entry) return;
       } else {
-        entry = state.plan[course.id];
-        if (!entry || entry.status !== item.entry.status || gradeOf(course.id) !== null || course.mandatory) return;
+        entry = state.plan[entryId];
+        if (!entry || entry.status !== item.entry.status || gradeOf(entryId) !== null || course.mandatory) return;
         oldStatus = entry.status;
         entry.status = "Dropped";
       }
       const snapshot = JSON.stringify(entry);
       review.undo = () => {
-        if (state.plan[course.id] !== entry || JSON.stringify(entry) !== snapshot) return false;
-        if (oldStatus) entry.status = oldStatus; else delete state.plan[course.id];
+        if (state.plan[entryId] !== entry || JSON.stringify(entry) !== snapshot) return false;
+        if (oldStatus) entry.status = oldStatus; else delete state.plan[entryId];
         return true;
       };
       toast(`${oldStatus ? "Marked dropped" : "Added as Open"} · ${course.title}`);
@@ -1201,6 +1227,7 @@
       state.plan[d.ects].ects = Math.min(hi, Math.max(lo, v));
     }
     else if (d.grade) {
+      if (CAT[retakeId(d.grade)]) return;
       const raw = t.value.trim();
       if (raw === "") delete state.plan[d.grade].grade;
       else {
@@ -1219,7 +1246,11 @@
     else if (t.id === "f-sid") state.profile.studentId = t.value.trim();
     else if (t.id === "f-major") state.profile.major = t.value;
     else if (t.id === "f-minor") state.profile.minor = t.value;
-    else if (t.id === "f-current") semesterLens = t.value || null;   // view only, never saved
+    else if (t.id === "f-current") {
+      semesterLens = t.value || null;
+      render({ persist: false });
+      return;
+    }
     else if (t.id === "f-semesters") {
       const list = t.value.split(",").map(s => s.trim()).filter(Boolean).filter(uniq);
       state.profile.semesters = list.length ? list : DEFAULT_SEMESTERS.slice();
@@ -1286,8 +1317,28 @@
       toast(`Added ${c.title} from ${srcProg.name} — remember, this needs administration approval to actually count`);
       return;
     }
+    const retake = e.target.closest("[data-retake]");
+    if (retake) {
+      const id = retake.dataset.retake, course = CAT[id], previous = state.plan[id];
+      const nextId = retakeId(id);
+      if (!course || id !== course.id || !previous || !failedAttempt(id) || state.plan[nextId]) return;
+      const previousTerm = semIndex(previous.semester);
+      const laterTerms = previousTerm < 0 ? [] : state.profile.semesters.slice(previousTerm + 1);
+      const semester = laterTerms.find(term => course.sem === "BOTH" ||
+        term.toUpperCase().startsWith(course.sem)) || laterTerms[0] || UNDECIDED;
+      state.plan[nextId] = { status: "Open", category: previous.category, semester };
+      if (course.flexEcts) state.plan[nextId].ects = ectsOf(id);
+      render();
+      return;
+    }
     const rm = e.target.closest("[data-remove]");
-    if (rm) { if (!CAT[rm.dataset.remove].mandatory) delete state.plan[rm.dataset.remove]; render(); }
+    if (rm) {
+      const id = rm.dataset.remove, course = CAT[id];
+      if (course && !CAT[retakeId(id)] && (id === retakeId(course.id) || !course.mandatory)) {
+        delete state.plan[id];
+        render();
+      }
+    }
   });
 
   /* ------------------------------------------------------------ json io */

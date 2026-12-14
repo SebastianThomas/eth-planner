@@ -55,6 +55,8 @@ registerProgramme({
   majors: [],
   minors: [],
 
+  examBlockCategories: ["Compulsory courses, first year (Basisjahr)", "Compulsory courses, later years"],
+
   categories: [
     { key: "Compulsory courses, first year (Basisjahr)", req: 58, max: null,
       note: "Examined in the Basisprüfung, which is split into two blocks." },
@@ -165,7 +167,7 @@ registerProgramme({
       vvzSem: "2027S",
       periodicity: "yearly",
       counts: [{ cat: "Compulsory courses, later years" }] },
-    { id: "402-0205-00L", title: "Quantum Mechanics I", ects: 8, sem: "HS", exam: "written", vvz: 203243, mandatory: true,
+    { id: "402-0205-00L", title: "Quantum Mechanics I", individualAssessment: true, ects: 8, sem: "HS", exam: "written", vvz: 203243, mandatory: true,
       examDetail: "Written session examination, 180 minutes",
       note: "3rd-year course. A definitively failed exam here can be compensated by a theoretical Kernfach.",
       counts: [{ cat: "Compulsory courses, later years" }] },

@@ -23,6 +23,8 @@ registerProgramme({
   majors: [],
   minors: [],
 
+  examBlockCategories: ["First-year courses (Basisjahr)"],
+
   categories: [
     { key: "First-year courses (Basisjahr)", req: 56, max: 56,
       note: "Eight fixed courses of 7 ECTS: four in semester 1, four in semester 2. Examined in the Basisprüfung." },

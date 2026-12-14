@@ -30,6 +30,8 @@ registerProgramme({
   majors: [],
   minors: [],
 
+  examBlockCategories: ["Compulsory courses, first year (Basisjahr)", "Compulsory courses, later years"],
+
   categories: [
     { key: "Compulsory courses, first year (Basisjahr)", req: 51, max: 51,
       note: "Fixed course list, examined in the Basisprüfung (blocks BPb 1 and BPb 2)." },
